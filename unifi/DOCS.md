@@ -493,7 +493,7 @@ check [the contributor's page][contributors]. The original upstream project is [
 MIT — see [LICENSE.md](https://github.com/timlaing/app-unifi/blob/main/LICENSE.md).
 
 [app-badge]: https://my.home-assistant.io/badges/supervisor_addon.svg
-[app]: https://my.home-assistant.io/redirect/supervisor_app/?app=446ddcbb_unifi
+[app]: https://my.home-assistant.io/redirect/supervisor_app/?app=446ddcbb_unifi&repository_url=https%3A%2F%2Fgithub.com%2Ftimlaing%2Fapp-unifi
 [contributors]: https://github.com/timlaing/app-unifi/graphs/contributors
 [frenck]: https://github.com/frenck
 [maintainer]: https://github.com/timlaing

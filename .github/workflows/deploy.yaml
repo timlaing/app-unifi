@@ -12,6 +12,10 @@ on:
 
 permissions: {}
 
+concurrency:
+  group: deploy-${{ github.ref }}
+  cancel-in-progress: false
+
 jobs:
   ci:
     permissions:
@@ -27,13 +31,125 @@ jobs:
       contents: read
     uses: ./.github/workflows/unifi-os-candidate.yaml
 
+  information:
+    name: Gather app information
+    runs-on: ubuntu-24.04
+    outputs:
+      environment: ${{ steps.release.outputs.environment }}
+      version: ${{ steps.release.outputs.version }}
+    steps:
+      - name: Gather version and environment
+        id: release
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          TAG_NAME: ${{ github.event.release.tag_name }}
+          IS_PRERELEASE: ${{ github.event.release.prerelease }}
+          SHA: ${{ github.sha }}
+        run: |
+          environment="edge"
+          version="${SHA:0:7}"
+          if [[ "${EVENT_NAME}" = "release" ]]; then
+            version="${TAG_NAME}"
+            version="${version,,}"
+            version="${version#v}"
+            environment="stable"
+            if [[ "${IS_PRERELEASE}" = "true" ]]; then
+              environment="beta"
+            fi
+          fi
+          echo "environment=${environment}" >> "$GITHUB_OUTPUT"
+          echo "version=${version}" >> "$GITHUB_OUTPUT"
+
   deploy:
+    name: Build & push ${{ matrix.architecture }}
     needs:
       - ci
       - candidate
+      - information
+    runs-on: ${{ matrix.architecture == 'aarch64' && 'ubuntu-24.04-arm' || 'ubuntu-24.04' }}
     permissions:
       contents: read
       packages: write
-    uses: hassio-addons/workflows/.github/workflows/app-deploy.yaml@adec4b96071354cc44924a6ef9975ff60cf9ddd9 # v5.0.0
-    secrets:
-      DISPATCH_TOKEN: ${{ secrets.DISPATCH_TOKEN }}
+    strategy:
+      fail-fast: false
+      matrix:
+        architecture:
+          - aarch64
+          - amd64
+    steps:
+      - name: Check out code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
+      - name: Compose build flags
+        id: flags
+        env:
+          ARCHITECTURE: ${{ matrix.architecture }}
+        run: |
+          echo "date=$(date +"%Y-%m-%dT%H:%M:%SZ")" >> "$GITHUB_OUTPUT"
+          if [[ "${ARCHITECTURE}" = "amd64" ]]; then
+            echo "platform=linux/amd64" >> "$GITHUB_OUTPUT"
+          else
+            echo "platform=linux/arm64/v8" >> "$GITHUB_OUTPUT"
+          fi
+          from=$(yq --no-colors eval ".build_from.${ARCHITECTURE}" unifi/build.yaml)
+          echo "from=${from}" >> "$GITHUB_OUTPUT"
+      - name: Log in to GitHub Container Registry
+        uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
+        with:
+          registry: ghcr.io
+          username: ${{ github.repository_owner }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - name: Build and push
+        uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
+        with:
+          context: unifi
+          file: unifi/Dockerfile
+          platforms: ${{ steps.flags.outputs.platform }}
+          push: true
+          tags: |
+            ghcr.io/${{ github.repository_owner }}/unifi/${{ matrix.architecture }}:${{ needs.information.outputs.environment }}
+            ghcr.io/${{ github.repository_owner }}/unifi/${{ matrix.architecture }}:${{ needs.information.outputs.version }}
+          cache-from: type=gha,scope=${{ matrix.architecture }}
+          cache-to: type=gha,mode=max,scope=${{ matrix.architecture }}
+          build-args: |
+            BUILD_ARCH=${{ matrix.architecture }}
+            BUILD_DATE=${{ steps.flags.outputs.date }}
+            BUILD_DESCRIPTION=UniFi OS Server for Home Assistant
+            BUILD_FROM=${{ steps.flags.outputs.from }}
+            BUILD_NAME=UniFi OS Server
+            BUILD_REF=${{ github.sha }}
+            BUILD_REPOSITORY=${{ github.repository }}
+            BUILD_VERSION=${{ needs.information.outputs.version }}
+
+  manifest:
+    name: Push multi-arch manifest
+    needs:
+      - information
+      - deploy
+    runs-on: ubuntu-24.04
+    permissions:
+      packages: write
+    steps:
+      - name: Log in to GitHub Container Registry
+        uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
+        with:
+          registry: ghcr.io
+          username: ${{ github.repository_owner }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - name: Create and push manifests
+        env:
+          REPO_OWNER: ${{ github.repository_owner }}
+          ENVIRONMENT: ${{ needs.information.outputs.environment }}
+          VERSION: ${{ needs.information.outputs.version }}
+        run: |
+          sources=(
+            "ghcr.io/${REPO_OWNER}/unifi/aarch64:${VERSION}"
+            "ghcr.io/${REPO_OWNER}/unifi/amd64:${VERSION}"
+          )
+          docker buildx imagetools create \
+            --tag "ghcr.io/${REPO_OWNER}/unifi:${ENVIRONMENT}" "${sources[@]}"
+          docker buildx imagetools create \
+            --tag "ghcr.io/${REPO_OWNER}/unifi:${VERSION}" "${sources[@]}"

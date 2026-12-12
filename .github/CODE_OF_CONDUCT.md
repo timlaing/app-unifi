@@ -72,7 +72,9 @@ and this Code of Conduct reinforces encouraged behaviors and norms that can
 help avoid conflicts and minimize harm.
 
 When an incident does occur, it is important to report it promptly. To report
-a possible violation, [open a private report with the maintainer][report].
+a possible violation, send a private message to the maintainer,
+[@timlaing on GitHub][report]. Please do not use public issues for incident
+reports.
 
 Community Moderators take reports of violations seriously and will make every
 effort to respond in a timely manner. They will investigate all reports of code
@@ -167,4 +169,4 @@ ladder was inspired by the work of
 [translations]: https://www.contributor-covenant.org/translations
 [resources]: https://www.contributor-covenant.org/resources
 [mozilla-coc]: https://github.com/mozilla/inclusion
-[report]: https://github.com/timlaing/app-unifi/issues/new/choose
+[report]: https://github.com/timlaing
