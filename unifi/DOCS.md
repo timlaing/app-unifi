@@ -479,60 +479,27 @@ based on the following:
 
 ## Support
 
-Got questions?
-
-You have several options to get them answered:
-
-- The [Home Assistant Community Apps Discord chat server][discord] for app
-  support and feature requests.
-- The [Home Assistant Discord chat server][discord-ha] for general Home
-  Assistant discussions and questions.
-- The Home Assistant [Community Forum][forum].
-- Join the [Reddit subreddit][reddit] in [/r/homeassistant][reddit]
-
-You could also [open an issue here][issue] GitHub.
+Got questions or found a problem? [Open an issue here][issue] on GitHub.
 
 ## Authors & contributors
 
-The original setup of this repository is by [Franck Nijhof][frenck].
+This app is maintained by [Tim Laing][maintainer]. It was forked from the original [hassio-addons/app-unifi][upstream] project, set up by [Franck Nijhof (Frenck)][frenck].
 
 For a full list of all authors and contributors,
-check [the contributor's page][contributors].
+check [the contributor's page][contributors]. The original upstream project is [hassio-addons/app-unifi][upstream].
 
 ## License
 
-MIT License
-
-Copyright (c) 2018-2026 Franck Nijhof
-
-Permission is hereby granted, free of charge, to any person obtaining a copy
-of this software and associated documentation files (the "Software"), to deal
-in the Software without restriction, including without limitation the rights
-to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
-copies of the Software, and to permit persons to whom the Software is
-furnished to do so, subject to the following conditions:
-
-The above copyright notice and this permission notice shall be included in all
-copies or substantial portions of the Software.
-
-THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
-IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
-FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
-AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
-LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
-OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
-SOFTWARE.
+MIT — see [LICENSE.md](https://github.com/timlaing/app-unifi/blob/main/LICENSE.md).
 
 [app-badge]: https://my.home-assistant.io/badges/supervisor_addon.svg
-[app]: https://my.home-assistant.io/redirect/supervisor_addon/?addon=a0d7b954_unifi&repository_url=https%3A%2F%2Fgithub.com%2Fhassio-addons%2Frepository
-[contributors]: https://github.com/hassio-addons/app-unifi/graphs/contributors
-[discord-ha]: https://discord.gg/c5DvZ4e
-[discord]: https://discord.me/hassioaddons
-[forum]: https://community.home-assistant.io/t/home-assistant-community-add-on-unifi-controller/56297?u=frenck
+[app]: https://my.home-assistant.io/redirect/supervisor_app/?app=446ddcbb_unifi&repository_url=https%3A%2F%2Fgithub.com%2Ftimlaing%2Fapp-unifi
+[contributors]: https://github.com/timlaing/app-unifi/graphs/contributors
 [frenck]: https://github.com/frenck
-[issue]: https://github.com/hassio-addons/app-unifi/issues
+[maintainer]: https://github.com/timlaing
+[upstream]: https://github.com/hassio-addons/app-unifi
+[issue]: https://github.com/timlaing/app-unifi/issues
 [keepchangelog]: http://keepachangelog.com/en/1.0.0/
-[reddit]: https://reddit.com/r/homeassistant
-[releases]: https://github.com/hassio-addons/app-unifi/releases
+[releases]: https://github.com/timlaing/app-unifi/releases
 [semver]: http://semver.org/spec/v2.0.0.htm
 [ubiquiti-migration]: https://help.ui.com/hc/en-us/articles/360008976393-Backups-and-Migration-in-UniFi

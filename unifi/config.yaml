@@ -2,8 +2,11 @@
 name: UniFi OS Server
 version: dev
 slug: unifi
+# Pull the images published by this repository's Deploy workflow instead of
+# building on the Home Assistant host.
+image: ghcr.io/timlaing/unifi/{arch}
 description: UniFi OS Server with vendor-native import of the retained Network app
-url: https://github.com/hassio-addons/app-unifi
+url: https://github.com/timlaing/app-unifi
 breaking_versions:
   - 6.0.0
 panel_icon: mdi:lan
