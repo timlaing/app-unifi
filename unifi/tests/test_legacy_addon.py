@@ -69,6 +69,9 @@ class LegacyAddonTest(unittest.TestCase):
             mock.patch.object(self.module, "MIGRATION", self.migration),
             mock.patch.object(self.module, "RECEIPT", self.migration / "complete"),
             mock.patch.object(self.module, "CLEANUP", self.migration / "cleanup-done"),
+            mock.patch.object(
+                self.module, "UNINSTALL_STARTED", self.migration / "uninstall-started"
+            ),
             mock.patch.object(self.module, "FAILED", self.migration / "failed"),
             mock.patch.object(self.module, "TARGET_DATA", root / "unifi" / "data"),
             mock.patch.object(sys, "argv", ["legacy-addon.py", "--token-stdin"]),
@@ -247,6 +250,35 @@ class LegacyAddonTest(unittest.TestCase):
         self.assertTrue(self.module.FAILED.exists())
         self.assertFalse((self.migration / "complete").exists())
 
+    def test_late_failure_keeps_data_when_receipt_exists(self):
+        calls = []
+        backup = self.migration / "fixture.tar"
+        make_backup(backup)
+
+        def download(url, token, destination, timeout=1800):
+            Path(destination).write_bytes(backup.read_bytes())
+
+        original_atomic = self.module.atomic_write
+
+        def atomic_then_fail(path, payload):
+            if path == self.module.RECEIPT:
+                original_atomic(path, payload)
+                raise OSError("receipt sync failed")
+            return original_atomic(path, payload)
+
+        with (
+            mock.patch.object(self.module, "request", self._dispatcher(calls=calls)),
+            mock.patch.object(self.module, "download", download),
+            mock.patch.object(self.module, "atomic_write", atomic_then_fail),
+        ):
+            result, log = self._run()
+        self.assertEqual(result, 0)
+        self.assertIn("late migration error", log)
+        self.assertIn("keeping the imported data", log)
+        self.assertTrue(self.module.RECEIPT.exists())
+        self.assertTrue((self.module.TARGET_DATA / "system.properties").is_file())
+        self.assertFalse(self.module.FAILED.exists())
+
     def test_successful_migration_moves_data_and_host_ports(self):
         calls = []
         result, log = self._run_with_backup(calls)
@@ -308,6 +340,26 @@ class LegacyAddonTest(unittest.TestCase):
             [("POST", f"/addons/{LEGACY}/uninstall", {"remove_config": True})],
         )
         self.assertTrue(self.module.CLEANUP.exists())
+        self.assertTrue(self.module.UNINSTALL_STARTED.exists())
+
+    def test_uninstall_started_prevents_second_uninstall(self):
+        self.module.RECEIPT.write_text(json.dumps({"slug": LEGACY, "version": "5.3.2"}))
+        calls = []
+
+        def uninstall_fails(method, path, token, payload=None, timeout=60):
+            if path == f"/addons/{LEGACY}/uninstall":
+                raise self.module.LegacyError("uninstall failed")
+            return self._dispatcher(calls=calls)(method, path, token, payload, timeout)
+
+        with mock.patch.object(self.module, "request", uninstall_fails):
+            self.assertRaises(self.module.LegacyError, self.module.cleanup, "token")
+            calls.clear()
+            self.module.cleanup("token")
+        self.assertFalse(self.module.CLEANUP.exists())
+        self.assertTrue(self.module.UNINSTALL_STARTED.exists())
+        self.assertNotIn(
+            ("POST", f"/addons/{LEGACY}/uninstall", {"remove_config": True}), calls
+        )
 
     def test_migration_runs_before_restore_and_systemd(self):
         entrypoint = (APP / "rootfs/usr/local/bin/unifi-os-entrypoint").read_text()

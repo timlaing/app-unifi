@@ -26,6 +26,7 @@ DATA_ROOT = Path("/var/lib/unifi-os-app")
 MIGRATION = DATA_ROOT / "legacy-migration"
 RECEIPT = MIGRATION / "complete"
 CLEANUP = MIGRATION / "cleanup-done"
+UNINSTALL_STARTED = MIGRATION / "uninstall-started"
 FAILED = MIGRATION / "failed"
 TARGET_DATA = DATA_ROOT / "unifi" / "data"
 
@@ -457,10 +458,20 @@ def migrate(token, slug, info):
         FAILED.unlink(missing_ok=True)
         log("migration complete")
     except MIGRATION_ERRORS as err:
-        if installed_data:
-            # Data was committed by this attempt, not pre-existing, so remove it.
-            shutil.rmtree(TARGET_DATA, ignore_errors=True)
-        fail_migration(slug, err)
+        if RECEIPT.exists():
+            # The receipt was published (a write or sync after it may still
+            # have failed). The migration is committed: keep the data and do
+            # not write a failure marker that would skip layout/Mongo prep.
+            FAILED.unlink(missing_ok=True)
+            log_error(
+                f"late migration error after the receipt was written: {err}; "
+                "keeping the imported data"
+            )
+        else:
+            if installed_data:
+                # Data was committed by this attempt, not pre-existing.
+                shutil.rmtree(TARGET_DATA, ignore_errors=True)
+            fail_migration(slug, err)
         cleanup_temp(staging, backup_file, backup_slug, token, lock_fd)
         staging = backup_file = backup_slug = None
     else:
@@ -490,7 +501,7 @@ def handoff(token, slug, info):
 
 def cleanup(token):
     receipt = read_receipt()
-    if receipt is None or CLEANUP.exists():
+    if receipt is None or CLEANUP.exists() or UNINSTALL_STARTED.exists():
         return
     slug = receipt.get("slug")
     if not isinstance(slug, str) or not slug:
@@ -502,6 +513,13 @@ def cleanup(token):
     )
     removed = False
     if installed:
+        # Record the intent BEFORE uninstalling. A later marker-write failure
+        # or a reinstall of the same slug must never trigger a second uninstall
+        # with remove_config=True.
+        atomic_write(
+            UNINSTALL_STARTED,
+            {"slug": slug, "at": dt.datetime.now(dt.timezone.utc).isoformat()},
+        )
         log(f"uninstalling migrated legacy add-on {slug}")
         addon_action(token, slug, "uninstall", {"remove_config": True})
         removed = True
