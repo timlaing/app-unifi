@@ -7,6 +7,9 @@
 [![GitHub Actions][github-actions-shield]][github-actions]
 ![Project Maintenance][maintenance-shield]
 [![GitHub Activity][commits-shield]][commits]
+[![GitHub stars][stars-shield]][stargazers]
+[![GitHub issues][issues-shield]][issue]
+[![Quality Gate Status][sonar-shield]][sonar]
 
 UniFi OS Server lets you manage your UniFi network using a web browser,
 right from Home Assistant.
@@ -84,29 +87,15 @@ The original setup of this repository was by [Franck Nijhof][frenck] in the
 For a full list of all authors and contributors,
 check [the contributor's page][contributors].
 
+## Project policies
+
+- [Contributing guide](.github/CONTRIBUTING.md)
+- [Security policy](.github/SECURITY.md)
+- [Code of conduct](.github/CODE_OF_CONDUCT.md)
+
 ## License
 
-MIT License
-
-Copyright (c) 2018-2026 Franck Nijhof
-
-Permission is hereby granted, free of charge, to any person obtaining a copy
-of this software and associated documentation files (the "Software"), to deal
-in the Software without restriction, including without limitation the rights
-to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
-copies of the Software, and to permit persons to whom the Software is
-furnished to do so, subject to the following conditions:
-
-The above copyright notice and this permission notice shall be included in all
-copies or substantial portions of the Software.
-
-THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
-IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
-FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
-AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
-LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
-OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
-SOFTWARE.
+MIT — see [LICENSE.md](LICENSE.md).
 
 [commits-shield]: https://img.shields.io/github/commit-activity/y/timlaing/app-unifi.svg
 [commits]: https://github.com/timlaing/app-unifi/commits/main
@@ -119,6 +108,7 @@ SOFTWARE.
 [github-actions-shield]: https://github.com/timlaing/app-unifi/actions/workflows/ci.yaml/badge.svg
 [github-actions]: https://github.com/timlaing/app-unifi/actions
 [issue]: https://github.com/timlaing/app-unifi/issues
+[issues-shield]: https://img.shields.io/github/issues/timlaing/app-unifi.svg
 [license-shield]: https://img.shields.io/github/license/timlaing/app-unifi.svg
 [maintainer]: https://github.com/timlaing
 [maintenance-shield]: https://img.shields.io/maintenance/yes/2026.svg
@@ -126,4 +116,8 @@ SOFTWARE.
 [reddit]: https://reddit.com/r/homeassistant
 [releases-shield]: https://img.shields.io/github/release/timlaing/app-unifi.svg
 [releases]: https://github.com/timlaing/app-unifi/releases
+[sonar]: https://sonarcloud.io/summary/new_code?id=timlaing_app-unifi
+[sonar-shield]: https://sonarcloud.io/api/project_badges/measure?project=timlaing_app-unifi&metric=alert_status
+[stargazers]: https://github.com/timlaing/app-unifi/stargazers
+[stars-shield]: https://img.shields.io/github/stars/timlaing/app-unifi.svg
 [upstream]: https://github.com/hassio-addons/app-unifi
