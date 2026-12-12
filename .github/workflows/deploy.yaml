@@ -102,6 +102,25 @@ jobs:
           registry: ghcr.io
           username: ${{ github.repository_owner }}
           password: ${{ secrets.GITHUB_TOKEN }}
+      - name: Compose image tags
+        id: tags
+        env:
+          ARCHITECTURE: ${{ matrix.architecture }}
+          ENVIRONMENT: ${{ needs.information.outputs.environment }}
+          VERSION: ${{ needs.information.outputs.version }}
+        run: |
+          prefix="ghcr.io/${{ github.repository_owner }}/unifi/${ARCHITECTURE}"
+          tags="${prefix}:${ENVIRONMENT}"$'\n'"${prefix}:${VERSION}"
+          # config.yaml keeps version: dev on the main branch, so the edge
+          # build also publishes that tag and a normal install finds an image.
+          if [[ "${ENVIRONMENT}" = "edge" ]]; then
+            tags+=$'\n'"${prefix}:dev"
+          fi
+          {
+            echo "tags<<EOF"
+            echo "${tags}"
+            echo "EOF"
+          } >> "$GITHUB_OUTPUT"
       - name: Build and push
         uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
         with:
@@ -109,9 +128,7 @@ jobs:
           file: unifi/Dockerfile
           platforms: ${{ steps.flags.outputs.platform }}
           push: true
-          tags: |
-            ghcr.io/${{ github.repository_owner }}/unifi/${{ matrix.architecture }}:${{ needs.information.outputs.environment }}
-            ghcr.io/${{ github.repository_owner }}/unifi/${{ matrix.architecture }}:${{ needs.information.outputs.version }}
+          tags: ${{ steps.tags.outputs.tags }}
           cache-from: type=gha,scope=${{ matrix.architecture }}
           cache-to: type=gha,mode=max,scope=${{ matrix.architecture }}
           build-args: |
@@ -149,7 +166,11 @@ jobs:
             "ghcr.io/${REPO_OWNER}/unifi/aarch64:${VERSION}"
             "ghcr.io/${REPO_OWNER}/unifi/amd64:${VERSION}"
           )
-          docker buildx imagetools create \
-            --tag "ghcr.io/${REPO_OWNER}/unifi:${ENVIRONMENT}" "${sources[@]}"
-          docker buildx imagetools create \
-            --tag "ghcr.io/${REPO_OWNER}/unifi:${VERSION}" "${sources[@]}"
+          tags=("${ENVIRONMENT}" "${VERSION}")
+          if [[ "${ENVIRONMENT}" = "edge" ]]; then
+            tags+=("dev")
+          fi
+          for tag in "${tags[@]}"; do
+            docker buildx imagetools create \
+              --tag "ghcr.io/${REPO_OWNER}/unifi:${tag}" "${sources[@]}"
+          done
