@@ -1,15 +1,25 @@
 # Home Assistant Community App: UniFi OS Server
 
-[![GitHub Release][releases-shield]][releases]
-![Project Stage][project-stage-shield]
-[![License][license-shield]](LICENSE.md)
-
-[![GitHub Actions][github-actions-shield]][github-actions]
-![Project Maintenance][maintenance-shield]
-[![GitHub Activity][commits-shield]][commits]
+[![Build Status][github-actions-shield]][github-actions]
 [![GitHub stars][stars-shield]][stargazers]
 [![GitHub issues][issues-shield]][issue]
+[![GitHub license][license-shield]](LICENSE.md)
+[![GitHub Release][releases-shield]][releases]
+![Project Stage][project-stage-shield]
+![Project Maintenance][maintenance-shield]
+[![GitHub Activity][commits-shield]][commits]
+
+[![Lines of Code][sonar-ncloc-shield]][sonar]
+[![Duplicated Lines][sonar-duplication-shield]][sonar]
+[![Technical Debt][sonar-debt-shield]][sonar]
+
+[![Vulnerabilities][sonar-vulnerabilities-shield]][sonar]
+[![Security Rating][sonar-security-shield]][sonar]
+[![Maintainability Rating][sonar-maintainability-shield]][sonar]
+[![Reliability Rating][sonar-reliability-shield]][sonar]
 [![Quality Gate Status][sonar-shield]][sonar]
+[![Code Smells][sonar-smells-shield]][sonar]
+[![Bugs][sonar-bugs-shield]][sonar]
 
 UniFi OS Server lets you manage your UniFi network using a web browser,
 right from Home Assistant.
@@ -55,18 +65,7 @@ upstream version, and a one-time retirement of the old add-on.
 
 ## Support
 
-Got questions?
-
-You have several options to get them answered:
-
-- The [Home Assistant Community Apps Discord chat server][discord] for app
-  support and feature requests.
-- The [Home Assistant Discord chat server][discord-ha] for general Home
-  Assistant discussions and questions.
-- The Home Assistant [Community Forum][forum].
-- Join the [Reddit subreddit][reddit] in [/r/homeassistant][reddit]
-
-You could also [open an issue here][issue] on GitHub.
+Got questions or found a problem? [Open an issue here][issue] on GitHub.
 
 ## Contributing
 
@@ -100,10 +99,7 @@ MIT — see [LICENSE.md](LICENSE.md).
 [commits-shield]: https://img.shields.io/github/commit-activity/y/timlaing/app-unifi.svg
 [commits]: https://github.com/timlaing/app-unifi/commits/main
 [contributors]: https://github.com/timlaing/app-unifi/graphs/contributors
-[discord-ha]: https://discord.gg/c5DvZ4e
-[discord]: https://discord.me/hassioaddons
 [docs]: https://github.com/timlaing/app-unifi/blob/main/unifi/DOCS.md
-[forum]: https://community.home-assistant.io/t/home-assistant-community-add-on-unifi-controller/56297
 [frenck]: https://github.com/frenck
 [github-actions-shield]: https://github.com/timlaing/app-unifi/actions/workflows/ci.yaml/badge.svg
 [github-actions]: https://github.com/timlaing/app-unifi/actions
@@ -113,11 +109,19 @@ MIT — see [LICENSE.md](LICENSE.md).
 [maintainer]: https://github.com/timlaing
 [maintenance-shield]: https://img.shields.io/maintenance/yes/2026.svg
 [project-stage-shield]: https://img.shields.io/badge/project%20stage-production%20ready-brightgreen.svg
-[reddit]: https://reddit.com/r/homeassistant
 [releases-shield]: https://img.shields.io/github/release/timlaing/app-unifi.svg
 [releases]: https://github.com/timlaing/app-unifi/releases
 [sonar]: https://sonarcloud.io/summary/new_code?id=timlaing_app-unifi
+[sonar-bugs-shield]: https://sonarcloud.io/api/project_badges/measure?project=timlaing_app-unifi&metric=bugs
+[sonar-debt-shield]: https://sonarcloud.io/api/project_badges/measure?project=timlaing_app-unifi&metric=sqale_index
+[sonar-duplication-shield]: https://sonarcloud.io/api/project_badges/measure?project=timlaing_app-unifi&metric=duplicated_lines_density
+[sonar-maintainability-shield]: https://sonarcloud.io/api/project_badges/measure?project=timlaing_app-unifi&metric=sqale_rating
+[sonar-ncloc-shield]: https://sonarcloud.io/api/project_badges/measure?project=timlaing_app-unifi&metric=ncloc
+[sonar-reliability-shield]: https://sonarcloud.io/api/project_badges/measure?project=timlaing_app-unifi&metric=reliability_rating
+[sonar-security-shield]: https://sonarcloud.io/api/project_badges/measure?project=timlaing_app-unifi&metric=security_rating
 [sonar-shield]: https://sonarcloud.io/api/project_badges/measure?project=timlaing_app-unifi&metric=alert_status
+[sonar-smells-shield]: https://sonarcloud.io/api/project_badges/measure?project=timlaing_app-unifi&metric=code_smells
+[sonar-vulnerabilities-shield]: https://sonarcloud.io/api/project_badges/measure?project=timlaing_app-unifi&metric=vulnerabilities
 [stargazers]: https://github.com/timlaing/app-unifi/stargazers
 [stars-shield]: https://img.shields.io/github/stars/timlaing/app-unifi.svg
 [upstream]: https://github.com/hassio-addons/app-unifi

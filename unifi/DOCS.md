@@ -479,18 +479,7 @@ based on the following:
 
 ## Support
 
-Got questions?
-
-You have several options to get them answered:
-
-- The [Home Assistant Community Apps Discord chat server][discord] for app
-  support and feature requests.
-- The [Home Assistant Discord chat server][discord-ha] for general Home
-  Assistant discussions and questions.
-- The Home Assistant [Community Forum][forum].
-- Join the [Reddit subreddit][reddit] in [/r/homeassistant][reddit]
-
-You could also [open an issue here][issue] on GitHub.
+Got questions or found a problem? [Open an issue here][issue] on GitHub.
 
 ## Authors & contributors
 
@@ -506,15 +495,11 @@ MIT — see [LICENSE.md](https://github.com/timlaing/app-unifi/blob/main/LICENSE
 [app-badge]: https://my.home-assistant.io/badges/supervisor_addon.svg
 [app]: https://my.home-assistant.io/redirect/supervisor_app/?app=446ddcbb_unifi
 [contributors]: https://github.com/timlaing/app-unifi/graphs/contributors
-[discord-ha]: https://discord.gg/c5DvZ4e
-[discord]: https://discord.me/hassioaddons
-[forum]: https://community.home-assistant.io/t/home-assistant-community-add-on-unifi-controller/56297
 [frenck]: https://github.com/frenck
 [maintainer]: https://github.com/timlaing
 [upstream]: https://github.com/hassio-addons/app-unifi
 [issue]: https://github.com/timlaing/app-unifi/issues
 [keepchangelog]: http://keepachangelog.com/en/1.0.0/
-[reddit]: https://reddit.com/r/homeassistant
 [releases]: https://github.com/timlaing/app-unifi/releases
 [semver]: http://semver.org/spec/v2.0.0.htm
 [ubiquiti-migration]: https://help.ui.com/hc/en-us/articles/360008976393-Backups-and-Migration-in-UniFi
