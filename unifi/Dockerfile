@@ -61,7 +61,8 @@ RUN \
             checksum="f6111e9396a42c74016f5dde9b01fbef486a6fe69efe137935e6e38b7c22f94d" ;; \
         *) echo "Unsupported architecture" >&2; exit 1 ;; \
     esac \
-    && curl -fLsS --retry 2 "${url}" -o /opt/unifi-os/installer \
+    && curl -fLsS --proto '=https' --proto-redir '=https' --retry 2 \
+        "${url}" -o /opt/unifi-os/installer \
     && echo "${checksum}  /opt/unifi-os/installer" | sha256sum --check \
     && chmod 0755 /opt/unifi-os/installer \
     && echo "5.1.42" > /opt/unifi-os/version \

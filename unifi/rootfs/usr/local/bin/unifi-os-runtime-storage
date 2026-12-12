@@ -86,7 +86,7 @@ case "${mode}" in
         (cd "${root}" && sha256sum --status --check runtime-checkpoint.tar.gz.sha256) \
             || fail "checkpoint checksum mismatch"
         gzip -t "${archive}" || fail "checkpoint compression integrity"
-        python3 /usr/share/unifi-os/validate-runtime-archive.py "${archive}"
+        python3 /usr/share/unifi-os/validate-runtime-archive.py < "${archive}"
         # A failed/interrupted extraction can leave both roots nonempty. Never
         # mistake that partial restore for a normal live-data restart.
         printf 'Runtime extraction did not finish.\n' > "${restore_failed}"

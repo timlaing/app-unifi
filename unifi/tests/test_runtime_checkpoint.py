@@ -37,7 +37,8 @@ class ArchiveValidationTest(unittest.TestCase):
                 archive.addfile(member("state", tarfile.DIRTYPE, mode=0o755))
                 for info in members:
                     archive.addfile(info, io.BytesIO())
-            self.module.validate(path)
+            with path.open("rb") as stream:
+                self.module.validate(stream)
 
     def test_nested_runtime_metadata_is_accepted(self):
         self.validate(
@@ -85,8 +86,8 @@ class ArchiveValidationTest(unittest.TestCase):
                     info = tarfile.TarInfo(name)
                     info.type, info.linkname, info.devmajor = kind, link, major
                     archive.addfile(info, io.BytesIO())
-                with self.assertRaises(ValueError):
-                    module.validate(path)
+                with self.assertRaises(ValueError), path.open("rb") as stream:
+                    module.validate(stream)
 
 
 @unittest.skipUnless(
