@@ -3,7 +3,7 @@ name: CodeRabbit after checks
 
 # yamllint disable-line rule:truthy
 on:
-  workflow_run:
+  workflow_run: # zizmor: ignore[dangerous-triggers] No PR code is checked out or executed here.
     workflows:
       - CI
       - UniFi OS candidate checks
