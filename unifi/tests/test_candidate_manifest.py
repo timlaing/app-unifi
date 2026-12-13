@@ -20,6 +20,11 @@ class CandidateManifestTest(unittest.TestCase):
             str(self.config["version"]), r"^\d{4}\.\d+\.\d+(?:-beta\.\d+)?$"
         )
         self.assertIn("6.0.0", self.config["breaking_versions"])
+        # A beta must be listed as breaking so Supervisor does not
+        # auto-update installations onto it (manual update still offered);
+        # the entry is removed when the stable release is published.
+        if "-beta." in str(self.config["version"]):
+            self.assertIn(self.config["version"], self.config["breaking_versions"])
         self.assertFalse((APP.parent / "unifi-os-test/config.yaml").exists())
 
     def test_store_info_page_is_a_short_summary_with_vital_warnings(self):
