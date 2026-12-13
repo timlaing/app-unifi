@@ -29,7 +29,7 @@ jobs:
     name: UniFi OS candidate checks
     permissions:
       contents: read
-    uses: ./.github/workflows/unifi-os-candidate.yaml
+    uses: $/.github/workflows/unifi-os-candidate.yaml
 
   information:
     name: Gather app information
