@@ -191,7 +191,13 @@ tagging a release (a stable release or a beta prerelease):
    numbered version, so installations still on `dev` are not offered these
    releases automatically and must be updated to a numbered release once by
    hand.
-2. Tag that commit and publish the GitHub release. The Deploy workflow tags
+2. For a beta prerelease, also add its version to `breaking_versions` in
+   `unifi/config.yaml`. Supervisor will not auto-update an installation onto
+   a breaking version (it can still be updated manually, with a
+   breaking-change warning), while stable releases remain auto-updatable.
+   Remove the beta entries from `breaking_versions` when the stable release
+   is published, so pre-beta installations can auto-update to it again.
+3. Tag that commit and publish the GitHub release. The Deploy workflow tags
    the images with the release version (and `beta` for a prerelease), which is
    the image Supervisor then installs.
 

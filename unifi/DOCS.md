@@ -424,6 +424,9 @@ Other common problems:
   installing one.
 - Local-account users cannot use the setup wizard's built-in import; use a
   `.unf` backup instead.
+- Beta releases are not installed automatically, even with auto-update turned
+  on: update to a beta manually from **Settings** → **Apps** if you want it.
+  Stable releases auto-update as usual.
 - Ubiquiti's import transfers your configuration. Do not expect historical
   statistics to be carried over.
 - The console inside Home Assistant relies on details of the UniFi OS 6.0.24

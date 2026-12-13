@@ -9,6 +9,7 @@ description: UniFi OS Server with vendor-native import of the retained Network a
 url: https://github.com/timlaing/app-unifi
 breaking_versions:
   - 6.0.0
+  - 2026.12.3-beta.1
 panel_icon: mdi:wifi
 ingress: true
 ingress_entry: /ha/login_redirect/
