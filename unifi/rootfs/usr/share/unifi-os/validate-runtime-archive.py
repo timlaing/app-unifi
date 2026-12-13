@@ -24,12 +24,9 @@ def _below_symlink(path, symlinks):
     )
 
 
-def validate(stream):
-    # Read the archive as a byte stream, exactly as the restore will extract it.
-    # Taking no filesystem path keeps this validator from being pointed at an
-    # arbitrary file by a caller-supplied argument.
+def validate(name):
     symlinks = set()
-    with tarfile.open(fileobj=stream, mode="r|*") as archive:
+    with tarfile.open(name, "r:*") as archive:
         for member in archive:
             path = PurePosixPath(member.name)
             if not _inside_roots(path):
@@ -62,4 +59,4 @@ def validate(stream):
 
 
 if __name__ == "__main__":
-    validate(sys.stdin.buffer)
+    validate(sys.argv[1])
