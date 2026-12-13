@@ -111,8 +111,9 @@ jobs:
         run: |
           prefix="ghcr.io/${{ github.repository_owner }}/unifi/${ARCHITECTURE}"
           tags="${prefix}:${ENVIRONMENT}"$'\n'"${prefix}:${VERSION}"
-          # config.yaml keeps version: dev on the main branch, so the edge
-          # build also publishes that tag and a normal install finds an image.
+          # config.yaml carries the latest release version on the main
+          # branch (bumped before tagging; see tests/README.md), so the
+          # edge build also publishes the dev tag for manual dev installs.
           if [[ "${ENVIRONMENT}" = "edge" ]]; then
             tags+=$'\n'"${prefix}:dev"
           fi

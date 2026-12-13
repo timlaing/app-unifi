@@ -1,6 +1,6 @@
 ---
 name: UniFi OS Server
-version: dev
+version: 2026.12.3
 slug: unifi
 # Pull the images published by this repository's Deploy workflow instead of
 # building on the Home Assistant host.
@@ -9,7 +9,7 @@ description: UniFi OS Server with vendor-native import of the retained Network a
 url: https://github.com/timlaing/app-unifi
 breaking_versions:
   - 6.0.0
-panel_icon: mdi:lan
+panel_icon: mdi:wifi
 ingress: true
 ingress_entry: /ha/login_redirect/
 # Stream request bodies (e.g. a .unf restore upload) instead of buffering them.
