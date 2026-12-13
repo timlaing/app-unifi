@@ -16,7 +16,9 @@ class CandidateManifestTest(unittest.TestCase):
     def test_original_identity_and_manual_breaking_upgrade(self):
         self.assertEqual(self.config["slug"], "unifi")
         self.assertNotIn("stage", self.config)
-        self.assertRegex(str(self.config["version"]), r"^\d{4}\.\d+\.\d+$")
+        self.assertRegex(
+            str(self.config["version"]), r"^\d{4}\.\d+\.\d+(?:-beta\.\d+)?$"
+        )
         self.assertIn("6.0.0", self.config["breaking_versions"])
         self.assertFalse((APP.parent / "unifi-os-test/config.yaml").exists())
 

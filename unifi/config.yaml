@@ -1,6 +1,6 @@
 ---
 name: UniFi OS Server
-version: 2026.12.3
+version: 2026.12.3-beta.1
 slug: unifi
 # Pull the images published by this repository's Deploy workflow instead of
 # building on the Home Assistant host.
