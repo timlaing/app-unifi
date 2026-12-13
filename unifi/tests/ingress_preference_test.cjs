@@ -41,10 +41,7 @@ for (const [scheme, flag, expected] of [
       baseURI: url.href,
       currentScript: {
         src: `${url.origin}/api/hassio_ingress/test/__unifi_ingress_adapter.js`,
-        getAttribute(name) {
-          assert.equal(name, "data-http-compat");
-          return flag;
-        },
+        dataset: { httpCompat: flag },
       },
     },
   });
