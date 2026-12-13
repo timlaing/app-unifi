@@ -1,16 +1,22 @@
 // Redirect decisions use only browser origin and trusted port/policy metadata.
 const assert = require("node:assert/strict");
 const fs = require("node:fs");
+const path = require("node:path");
 const vm = require("node:vm");
-const source = fs.readFileSync(process.argv[2], "utf8");
+const appRoot = path.resolve(__dirname, "..");
+const sourcePath = path.resolve(appRoot, process.argv[2]);
+if (sourcePath !== appRoot && !sourcePath.startsWith(appRoot + path.sep)) {
+  throw new Error("Redirect source must stay inside the app");
+}
+const source = fs.readFileSync(sourcePath, "utf8");
 const prefix = "/api/hassio_ingress/synthetic_token/";
 for (const protocol of ["http:", "https:"]) {
   for (const enabled of ["0", "1"]) {
     const calls = [];
     const attributes = {
-      "data-ingress-root": prefix,
-      "data-port": "11443",
-      "data-http-compat": enabled,
+      ingressRoot: prefix,
+      port: "11443",
+      httpCompat: enabled,
     };
     const link = {},
       status = {};
@@ -26,7 +32,7 @@ for (const protocol of ["http:", "https:"]) {
         top: { location: { replace: (url) => calls.push(["top", url]) } },
       },
       document: {
-        currentScript: { getAttribute: (key) => attributes[key] },
+        currentScript: { dataset: attributes },
         getElementById: (id) => (id === "secure-link" ? link : status),
       },
     });
@@ -54,10 +60,10 @@ function run({
     link = {},
     status = {};
   const attributes = {
-    "data-ingress-root": root,
-    "data-port": port,
-    "data-http-compat": enabled,
-    "data-secure-required": required,
+    ingressRoot: root,
+    port,
+    httpCompat: enabled,
+    secureRequired: required,
   };
   vm.runInNewContext(source, {
     URL,
@@ -77,7 +83,7 @@ function run({
       },
     },
     document: {
-      currentScript: { getAttribute: (key) => attributes[key] },
+      currentScript: { dataset: attributes },
       getElementById: (id) => (id === "secure-link" ? link : status),
     },
   });

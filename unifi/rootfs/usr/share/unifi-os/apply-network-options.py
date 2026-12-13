@@ -30,56 +30,40 @@ def apply_private_bus(text):
     return True
 
 
-def apply(maximum, initial):
-    for path in (ENV, DROPIN):
+def _refuse_unowned(paths):
+    for path in paths:
         if path.exists() and not path.read_text().startswith(MARKER):
             raise RuntimeError("Refusing to replace a non-app-owned options file")
-    if not maximum and not initial:
-        changed = ENV.exists() or DROPIN.exists()
-        ENV.unlink(missing_ok=True)
-        DROPIN.unlink(missing_ok=True)
-        return changed
-    if any(value and not value.isdigit() for value in (maximum, initial)):
-        raise ValueError("Heap options must be nonnegative integer MB values")
-    if maximum and (int(maximum) == 0 or (initial and int(initial) > int(maximum))):
-        raise ValueError("Invalid heap maximum/initial size")
+
+
+def _vendor_base():
+    # Later files win, matching the vendor's own environment precedence.
     base = None
     for source in DEFAULTS:
-        if source.is_file():
-            for line in source.read_text().splitlines():
-                match = re.fullmatch(r'\s*UNIFI_JVM_OPTS\s*=\s*"([^"\n]*)"\s*', line)
-                if match:
-                    base = match.group(1)
-                elif re.match(r"\s*UNIFI_JVM_OPTS\s*=", line):
-                    raise RuntimeError(
-                        "Unsupported JVM environment syntax; refusing to discard existing options"
-                    )
+        if not source.is_file():
+            continue
+        for line in source.read_text().splitlines():
+            match = re.fullmatch(r'\s*UNIFI_JVM_OPTS\s*=\s*"([^"\n]*)"\s*', line)
+            if match:
+                base = match.group(1)
+            elif re.match(r"\s*UNIFI_JVM_OPTS\s*=", line):
+                raise RuntimeError(
+                    "Unsupported JVM environment syntax; refusing to discard existing options"
+                )
     if base is None:
         raise RuntimeError("Cannot read the vendor's JVM defaults safely")
-    for flag, value in (("Xmx", maximum), ("Xms", initial)):
-        if value:
-            base = re.sub(r"(?:^|\s)-" + flag + r"\S+", "", base)
-            base += f" -{flag}{value}m"
+    return base
 
-    def bound(flag):
-        matches = re.findall(r"(?:^|\s)-" + flag + r"(\d+)([kKmMgG]?)(?=\s|$)", base)
-        if not matches:
-            return None
-        value, unit = matches[-1]
-        return int(value) * {"": 1, "k": 1024, "m": 1024**2, "g": 1024**3}[unit.lower()]
 
-    effective_maximum, effective_initial = bound("Xmx"), bound("Xms")
-    if (
-        effective_maximum is not None
-        and effective_initial is not None
-        and effective_initial > effective_maximum
-    ):
-        raise ValueError("Merged initial heap exceeds retained/effective maximum")
-    escaped = base.strip().replace("\\", "\\\\").replace('"', '\\"')
-    files = {
-        ENV: MARKER + f'UNIFI_JVM_OPTS="{escaped}"\n',
-        DROPIN: MARKER + "[Service]\nEnvironmentFile=/data/unifi-ha/network.env\n",
-    }
+def _heap_bound(base, flag):
+    matches = re.findall(r"(?:^|\s)-" + flag + r"(\d+)([kKmMgG]?)(?=\s|$)", base)
+    if not matches:
+        return None
+    value, unit = matches[-1]
+    return int(value) * {"": 1, "k": 1024, "m": 1024**2, "g": 1024**3}[unit.lower()]
+
+
+def _write_options(files):
     changed = False
     for path, text in files.items():
         if not path.exists() or path.read_text() != text:
@@ -90,6 +74,39 @@ def apply(maximum, initial):
             temporary.replace(path)
             changed = True
     return changed
+
+
+def apply(maximum, initial):
+    _refuse_unowned((ENV, DROPIN))
+    if not maximum and not initial:
+        changed = ENV.exists() or DROPIN.exists()
+        ENV.unlink(missing_ok=True)
+        DROPIN.unlink(missing_ok=True)
+        return changed
+    if any(value and not value.isdigit() for value in (maximum, initial)):
+        raise ValueError("Heap options must be nonnegative integer MB values")
+    if maximum and (int(maximum) == 0 or (initial and int(initial) > int(maximum))):
+        raise ValueError("Invalid heap maximum/initial size")
+    base = _vendor_base()
+    for flag, value in (("Xmx", maximum), ("Xms", initial)):
+        if value:
+            base = re.sub(r"(?:^|\s)-" + flag + r"\S+", "", base)
+            base += f" -{flag}{value}m"
+    effective_maximum = _heap_bound(base, "Xmx")
+    effective_initial = _heap_bound(base, "Xms")
+    if (
+        effective_maximum is not None
+        and effective_initial is not None
+        and effective_initial > effective_maximum
+    ):
+        raise ValueError("Merged initial heap exceeds retained/effective maximum")
+    escaped = base.strip().replace("\\", "\\\\").replace('"', '\\"')
+    return _write_options(
+        {
+            ENV: MARKER + f'UNIFI_JVM_OPTS="{escaped}"\n',
+            DROPIN: MARKER + "[Service]\nEnvironmentFile=/data/unifi-ha/network.env\n",
+        }
+    )
 
 
 if __name__ == "__main__":

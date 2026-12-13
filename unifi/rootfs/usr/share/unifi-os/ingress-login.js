@@ -1,4 +1,5 @@
 // App-owned login bridge: no vendor file changes, host reflection or open redirect.
+// njs does not accept the Node.js "node:" module prefix.
 import fs from "fs";
 
 function securePort() {

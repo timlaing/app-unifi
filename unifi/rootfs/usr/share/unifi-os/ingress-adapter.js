@@ -6,7 +6,7 @@
   if (window.__unifiIngress) return;
   const location = window.location;
   const cookieSecure =
-    document.currentScript.getAttribute("data-http-compat") !== "1" ||
+    document.currentScript.dataset.httpCompat !== "1" ||
     location.protocol !== "http:";
   const script = new URL(document.currentScript.src);
   const prefix = script.pathname.replace(/\/__unifi_ingress_adapter\.js$/, "");
@@ -64,6 +64,17 @@
   // parenthesised descriptor do not. Only URLs are rewritten; all other text is
   // kept verbatim. A URL that cannot be parsed is left for the browser to reject.
   const ASCII_WHITESPACE = "\t\n\f\r ";
+  // Linear scans: a trailing-comma or trailing-control regex backtracks.
+  const trailingCommas = (text) => {
+    let end = text.length;
+    while (end > 0 && text[end - 1] === ",") end -= 1;
+    return text.slice(end);
+  };
+  const trailingControls = (text) => {
+    let start = text.length;
+    while (start > 0 && text.codePointAt(start - 1) <= 0x20) start -= 1;
+    return text.slice(start);
+  };
   const scopedSrcset = (value) => {
     const text = String(value);
     let result = "";
@@ -77,7 +88,7 @@
       result += take((c) => !ASCII_WHITESPACE.includes(c) && c !== ",");
       if (index >= text.length) break;
       const candidate = take((c) => ASCII_WHITESPACE.includes(c));
-      const trailing = /,*$/.exec(candidate)[0];
+      const trailing = trailingCommas(candidate);
       const url = candidate.slice(0, candidate.length - trailing.length);
       let scoped = url;
       try {
@@ -85,7 +96,7 @@
         // URL parsing strips trailing C0 controls/spaces. If that exposes a
         // comma, keep the original suffix so the comma stays inside the token.
         if (scoped.endsWith(",") && !url.endsWith(",")) {
-          scoped += /[\u0000-\u0020]*$/.exec(url)[0];
+          scoped += trailingControls(url);
         }
       } catch {
         // Keep the original token; the browser discards it on its own.
@@ -133,7 +144,9 @@
     get: () => virtualLocation,
     // Native window.location assignment forwards to href. A frozen accessor
     // retains this setter while preventing vendor code from replacing the facade.
-    set: (url) => location.assign(scopedOr(url)),
+    set: (url) => {
+      location.assign(scopedOr(url));
+    },
     enumerable: true,
   });
   Object.defineProperty(window, "__unifiIngress", {
@@ -212,8 +225,9 @@
 
   // Vendor service workers must never control or cache for the shared HA
   // origin. Also retire any registered under this ingress path before.
-  const serviceWorker = window.navigator?.serviceWorker;
-  if (serviceWorker) {
+  const disableServiceWorkers = () => {
+    const serviceWorker = window.navigator?.serviceWorker;
+    if (!serviceWorker) return;
     const owner = Object.getPrototypeOf(serviceWorker);
     Object.defineProperty(
       typeof owner?.register === "function" ? owner : serviceWorker,
@@ -252,7 +266,8 @@
         }
       })
       .catch(() => {});
-  }
+  };
+  disableServiceWorkers();
 
   // Native element loads do not go through fetch/XHR. Scope dynamically loaded
   // chunks, nested app frames and links, not just the initial response's HTML.

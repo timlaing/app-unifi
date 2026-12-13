@@ -1,8 +1,14 @@
 // The UI-only preference may lose Secure ONLY for explicitly opted-in HTTP.
 const assert = require("node:assert/strict");
 const fs = require("node:fs");
+const path = require("node:path");
 const vm = require("node:vm");
-const source = fs.readFileSync(process.argv[2], "utf8");
+const appRoot = path.resolve(__dirname, "..");
+const sourcePath = path.resolve(appRoot, process.argv[2]);
+if (sourcePath !== appRoot && !sourcePath.startsWith(appRoot + path.sep)) {
+  throw new Error("Preference source must stay inside the app");
+}
+const source = fs.readFileSync(sourcePath, "utf8");
 for (const [scheme, flag, expected] of [
   ["http", undefined, true],
   ["http", "0", true],
@@ -13,16 +19,30 @@ for (const [scheme, flag, expected] of [
 ]) {
   const url = new URL(`${scheme}://ha.example.test/api/hassio_ingress/test/`);
   class Element {
-    setAttribute() {}
+    setAttribute(name, value) {
+      this[name] = value;
+    }
   }
   class XHR {
-    open() {}
+    open(method, target) {
+      this.request = [method, target];
+    }
   }
+  const elementStub = () =>
+    class {
+      setAttribute(name, value) {
+        this[name] = value;
+      }
+    };
   const window = {
     location: url,
     history: { pushState() {}, replaceState() {} },
     fetch() {},
-    WebSocket: class {},
+    WebSocket: class {
+      close() {
+        this.closed = true;
+      }
+    },
   };
   const context = vm.createContext({
     window,
@@ -30,21 +50,18 @@ for (const [scheme, flag, expected] of [
     Request,
     XMLHttpRequest: XHR,
     Element,
-    HTMLScriptElement: class {},
-    HTMLLinkElement: class {},
-    HTMLImageElement: class {},
-    HTMLIFrameElement: class {},
-    HTMLAnchorElement: class {},
-    HTMLSourceElement: class {},
-    HTMLFormElement: class {},
+    HTMLScriptElement: elementStub(),
+    HTMLLinkElement: elementStub(),
+    HTMLImageElement: elementStub(),
+    HTMLIFrameElement: elementStub(),
+    HTMLAnchorElement: elementStub(),
+    HTMLSourceElement: elementStub(),
+    HTMLFormElement: elementStub(),
     document: {
       baseURI: url.href,
       currentScript: {
         src: `${url.origin}/api/hassio_ingress/test/__unifi_ingress_adapter.js`,
-        getAttribute(name) {
-          assert.equal(name, "data-http-compat");
-          return flag;
-        },
+        dataset: { httpCompat: flag },
       },
     },
   });
