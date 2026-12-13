@@ -4,8 +4,8 @@
 set -euo pipefail
 unset SUPERVISOR_TOKEN HASSIO_TOKEN
 
-# The setup-progress patch holds the single supported-version constant.
-supported=$(sed -n 's/^SUPPORTED_VERSION = "\([^"]*\)"$/\1/p' /usr/share/unifi-os/setup-progress-screen.py)
+# The setup-status probe holds the single supported-version constant.
+supported=$(sed -n 's/^SUPPORTED_VERSION = "\([^"]*\)"$/\1/p' /usr/share/unifi-os/setup-status.py)
 image=$(cat /opt/unifi-os/version)
 installed=$(sed -n 's/^APP_VERSION=//p' /var/lib/uosserver/server.conf 2>/dev/null \
     | head -n 1 | tr -cd '0-9A-Za-z.+~-' | cut -c1-32 || true)
@@ -22,7 +22,7 @@ fi
 labels=(login-location cookie-path public-path)
 literals=(
     'let{location:{pathname:t}}=window'
-    'f=e=>{l.A.set(p,e,{expires:32,path:"/",sameSite:"lax",secure:!0})}'
+    'f=e=>{n.A.set(m,e,{expires:32,path:"/",sameSite:"lax",secure:!0})}'
     '.p="/"'
 )
 result=$(setpriv --reuid=uosserver --regid=uosserver --init-groups --inh-caps=-all \

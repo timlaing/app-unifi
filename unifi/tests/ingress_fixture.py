@@ -66,7 +66,7 @@ class Upstream(BaseHTTPRequestHandler):
             ),
             "/app.js": (
                 "application/javascript",
-                'fetch("/api/info");fetch(`/proxy/network/api/self`);window.location.assign("/login");p.p="/";let head="<head>";f=e=>{l.A.set(p,e,{expires:32,path:"/",sameSite:"lax",secure:!0})};'
+                'fetch("/api/info");fetch(`/proxy/network/api/self`);window.location.assign("/login");p.p="/";let head="<head>";f=e=>{n.A.set(m,e,{expires:32,path:"/",sameSite:"lax",secure:!0})};'
                 "a=window.locationbar.visible;b=window.location_x;c=String(window.location);"
                 "d=[window.location];e=window.location\n.href;g={l:window.location};"
                 'h=window.location==null?1:window.location?.href;window.location="/x";',

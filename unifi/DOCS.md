@@ -27,7 +27,7 @@ imports your Network configuration.
 
 ## What changes in this version
 
-- The app now runs UniFi OS Server 5.1.42, installed with Ubiquiti's official
+- The app now runs UniFi OS Server 6.0.24, installed with Ubiquiti's official
   installer. The installer is unmodified and is checked against a fixed
   SHA-256 fingerprint when the app is built. UniFi OS runs inside the app with
   its own service manager (systemd) and rootless Podman.
@@ -442,13 +442,9 @@ Other common problems:
   `.unf` backup instead.
 - Ubiquiti's import transfers your configuration. Do not expect historical
   statistics to be carried over.
-- The console inside Home Assistant relies on details of the UniFi OS 5.1.42
+- The console inside Home Assistant relies on details of the UniFi OS 6.0.24
   web interface. The app checks these at every start and warns if they do not
   match; the direct console always works.
-- To keep the migration progress visible, the app makes one small change to
-  the UniFi OS 5.1.42 setup wizard file. The change is only applied when the
-  file matches a known fingerprint, and a copy of the original is kept. No
-  other UniFi OS files are changed.
 - The broadcast feature of EDU-type access points does not work, because Home
   Assistant cannot map the required port range.
 

@@ -57,7 +57,7 @@ class SetupStatusTest(unittest.TestCase):
             mock.Mock(returncode=0, stdout=b"false\nsecret", stderr=b""),
         ):
             with (
-                mock.patch.object(self.module.Path, "read_text", return_value="5.1.42"),
+                mock.patch.object(self.module.Path, "read_text", return_value="6.0.24"),
                 mock.patch.object(
                     self.module.subprocess, "run", return_value=result
                 ) as run,
@@ -66,13 +66,7 @@ class SetupStatusTest(unittest.TestCase):
             self.assertEqual(run.call_args.kwargs["timeout"], 15)
             self.assertIn("/usr/bin/python3", run.call_args.args[0])
 
-    def test_supported_version_has_a_single_value(self):
-        spec = importlib.util.spec_from_file_location(
-            "setup_progress", APP / "rootfs/usr/share/unifi-os/setup-progress-screen.py"
-        )
-        progress = importlib.util.module_from_spec(spec)
-        spec.loader.exec_module(progress)
-        self.assertEqual(self.module.SUPPORTED_VERSION, progress.SUPPORTED_VERSION)
+    def test_supported_version_matches_the_image_installer(self):
         self.assertIn(
             f'echo "{self.module.SUPPORTED_VERSION}" > /opt/unifi-os/version',
             (APP / "Dockerfile").read_text(),

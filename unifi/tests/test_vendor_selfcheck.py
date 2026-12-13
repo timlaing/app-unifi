@@ -82,7 +82,7 @@ printf '{"bundles": true, "found": [true, false, true]}\n'
 STUB
 chmod 755 /run/stubs/setpriv
 PATH=/run/stubs:$PATH /usr/local/bin/unifi-os-vendor-selfcheck 2>/run/err
-grep -q 'not the supported 5.1.42' /run/err
+grep -q 'not the supported 6.0.24' /run/err
 grep -q 'missing: cookie-path' /run/err
 grep -q 'direct HTTPS console' /run/unifi-os-alerts/ingress_rewrite_mismatch
 grep -q '5.1.99' /run/unifi-os-alerts/vendor_version_unsupported

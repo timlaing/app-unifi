@@ -166,7 +166,7 @@ printf '{"network_changed": false, "bus_changed": false}' > /run/changed
 ! grep -q daemon-reload /run/calls
 grep -qx selfcheck /run/calls
 grep -qx cleanup /run/calls
-grep -q 'setup-progress\|/usr/bin/python3 - 5.1.42' /run/calls
+! grep -q '/usr/bin/python3 -' /run/calls
 rm /run/calls
 printf '{"network_changed": false, "bus_changed": true}' > /run/changed
 /usr/local/bin/unifi-os-network-options 2>/dev/null
