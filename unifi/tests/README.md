@@ -173,3 +173,27 @@ connected to real devices:
   `ingress_allow_insecure_http`,
 - a Home Assistant backup and restore of the app, and rolling back by
   restoring a backup made before the update.
+
+## Releasing
+
+Supervisor offers an app update when `version` in `unifi/config.yaml` on
+`main` is newer than the installed version, and installs the image tagged with
+that version. `version: dev` therefore never triggers an update. So, before
+tagging a release (a stable release or a beta prerelease):
+
+1. Bump `version` in `unifi/config.yaml` to the release version (without the
+   leading `v`) in the same change that is tagged. For a beta prerelease use
+   a `-beta.N` suffix (for example `2026.12.3-beta.1`): Supervisor compares
+   versions with AwesomeVersion, under which a beta sorts before the stable
+   release of the same base version, so the later stable still triggers an
+   update. A plain version on a beta would equal the stable and never do so.
+   Note that `dev` is a special-container version that sorts above every
+   numbered version, so installations still on `dev` are not offered these
+   releases automatically and must be updated to a numbered release once by
+   hand.
+2. Tag that commit and publish the GitHub release. The Deploy workflow tags
+   the images with the release version (and `beta` for a prerelease), which is
+   the image Supervisor then installs.
+
+Until the next bump, `main` keeps carrying the released version; pushes to
+`main` still also publish the `dev`/`edge` image tags.

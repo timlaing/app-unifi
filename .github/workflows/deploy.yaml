@@ -23,7 +23,7 @@ jobs:
       contents: read
       packages: read
       security-events: write
-    uses: hassio-addons/workflows/.github/workflows/app-ci.yaml@adec4b96071354cc44924a6ef9975ff60cf9ddd9 # v5.0.0
+    uses: $/.github/workflows/app-ci.yaml
 
   candidate:
     name: UniFi OS candidate checks
@@ -111,8 +111,9 @@ jobs:
         run: |
           prefix="ghcr.io/${{ github.repository_owner }}/unifi/${ARCHITECTURE}"
           tags="${prefix}:${ENVIRONMENT}"$'\n'"${prefix}:${VERSION}"
-          # config.yaml keeps version: dev on the main branch, so the edge
-          # build also publishes that tag and a normal install finds an image.
+          # config.yaml carries the latest release version on the main
+          # branch (bumped before tagging; see tests/README.md), so the
+          # edge build also publishes the dev tag for manual dev installs.
           if [[ "${ENVIRONMENT}" = "edge" ]]; then
             tags+=$'\n'"${prefix}:dev"
           fi
