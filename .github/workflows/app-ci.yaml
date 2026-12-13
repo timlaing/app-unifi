@@ -1,9 +1,12 @@
 ---
 # Local copy of hassio-addons/workflows app-ci.yaml v5.0.0 pinned at
-# ade4b96071354cc44924a6ef9975ff60cf9ddd9, with one deliberate change: the
+# ade4b96071354cc44924a6ef9975ff60cf9ddd9, with deliberate changes: the
 # app linter runs with community: false. This is a custom (non-community)
 # store whose config version carries the release version (so Supervisor can
 # offer updates); the community lint gate would require version: dev.
+# Workflow-level permissions are narrowed to the contents/packages read
+# baseline; actions: read and security-events: write are granted only to
+# the zizmor job that needs them (SonarCloud S8264/S8233).
 # Keep this file in sync when the pinned upstream version is bumped.
 name: CI
 
@@ -17,10 +20,8 @@ on:
         type: string
 
 permissions:
-  actions: read
   contents: read
   packages: read
-  security-events: write
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
@@ -153,6 +154,10 @@ jobs:
   lint-zizmor:
     name: zizmor
     runs-on: ubuntu-latest
+    permissions:
+      actions: read
+      contents: read
+      security-events: write
     steps:
       - name: ⤵️ Check out code from GitHub
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
