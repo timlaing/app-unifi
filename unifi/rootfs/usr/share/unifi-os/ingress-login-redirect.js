@@ -2,8 +2,8 @@
 (() => {
   "use strict";
   const script = document.currentScript;
-  const root = script.getAttribute("data-ingress-root");
-  const portText = script.getAttribute("data-port");
+  const root = script.dataset.ingressRoot;
+  const portText = script.dataset.port;
   if (!/^\/api\/hassio_ingress\/[A-Za-z0-9_-]+\/$/.test(root)) {
     throw new Error("Invalid ingress root");
   }
@@ -38,7 +38,7 @@
   };
   if (
     window.location.protocol === "http:" &&
-    script.getAttribute("data-http-compat") !== "1"
+    script.dataset.httpCompat !== "1"
   ) {
     if (!secure) {
       offerRetry(
@@ -54,7 +54,7 @@
       // Never weaken a browser/frame policy. A user gesture can open a new tab.
       status.textContent = "Open the secure login link below to continue.";
     }
-  } else if (script.getAttribute("data-secure-required") === "1") {
+  } else if (script.dataset.secureRequired === "1") {
     // A reverse proxy reporting HTTP for an HTTPS browser would intercept the
     // root again. Fail closed with a direct link instead of a navigation loop.
     if (!secure) {

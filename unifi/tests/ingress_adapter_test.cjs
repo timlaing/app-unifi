@@ -165,9 +165,7 @@ const context = vm.createContext({
     },
     currentScript: {
       src: `${origin}${prefix}/__unifi_ingress_adapter.js`,
-      getAttribute() {
-        return "1";
-      },
+      dataset: { httpCompat: "1" },
     },
   },
 });
