@@ -38,12 +38,12 @@ class OsUpdatePolicyTest(unittest.TestCase):
         run_container(
             SETUP
             + r"""
-printf '5.1.42\n' > "$saved/installed-version"
-printf 'APP_VERSION=5.1.42\n' > /var/lib/uosserver/server.conf
+printf '6.0.24\n' > "$saved/installed-version"
+printf 'APP_VERSION=6.0.24\n' > /var/lib/uosserver/server.conf
 /usr/local/bin/unifi-os-bootstrap
 grep -Fxq 'start uosserver.service uosserver-updater.service' /run/systemctl.calls
 test ! -e /run/worker.called
-test "$(cat "$saved/installed-version")" = 5.1.42
+test "$(cat "$saved/installed-version")" = 6.0.24
 """,
             timeout=30,
         )
@@ -54,11 +54,11 @@ test "$(cat "$saved/installed-version")" = 5.1.42
         run_container(
             SETUP
             + r"""
-printf '5.1.41\n' > "$saved/installed-version"
-printf 'APP_VERSION=5.1.41\n' > /var/lib/uosserver/server.conf
+printf '5.1.42\n' > "$saved/installed-version"
+printf 'APP_VERSION=5.1.42\n' > /var/lib/uosserver/server.conf
 /usr/local/bin/unifi-os-bootstrap
 test "$(cat /run/worker.called)" = installer
-test "$(cat "$saved/installed-version")" = 5.1.42
+test "$(cat "$saved/installed-version")" = 6.0.24
 cmp /etc/systemd/system/uosserver.service "$saved/uosserver.service"
 ! grep -Eq ' stop |force-install' /run/systemctl.calls
 """,
@@ -69,7 +69,7 @@ cmp /etc/systemd/system/uosserver.service "$saved/uosserver.service"
         run_container(
             SETUP
             + r"""
-for pair in '5.1.43 5.1.43' '5.1.41 5.1.42'; do
+for pair in '6.0.25 6.0.25' '5.1.42 6.0.24'; do
     read -r receipt configuration <<< "$pair"
     printf '%s\n' "$receipt" > "$saved/installed-version"
     printf 'APP_VERSION=%s\n' "$configuration" > /var/lib/uosserver/server.conf
