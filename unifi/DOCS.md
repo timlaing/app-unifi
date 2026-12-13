@@ -445,6 +445,11 @@ Other common problems:
 - The console inside Home Assistant relies on details of the UniFi OS 6.0.24
   web interface. The app checks these at every start and warns if they do not
   match; the direct console always works.
+- To keep the migration progress step available during a legacy import, the
+  app makes one small change to the UniFi OS 6.0.24 setup wizard file. The
+  change is only applied when the file matches a known fingerprint (which is
+  identical for both architectures), and a copy of the original is kept. No
+  other UniFi OS files are changed.
 - The broadcast feature of EDU-type access points does not work, because Home
   Assistant cannot map the required port range.
 

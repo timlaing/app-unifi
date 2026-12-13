@@ -135,8 +135,15 @@ new version, check and update each of them:
    `unifi/Dockerfile`. Ubiquiti publishes no signature; take the checksums from
    the official downloads.
 1. **Supported version**: `SUPPORTED_VERSION` in
-   `rootfs/usr/share/unifi-os/setup-status.py`. The tests require it to match
+   `rootfs/usr/share/unifi-os/setup-progress-screen.py` and
+   `rootfs/usr/share/unifi-os/setup-status.py`. The tests require both to match
    the Dockerfile.
+1. **Setup progress screen**: the `ORIGINAL` and `PATCHED` SHA-256 values and
+   the replacement targets in `setup-progress-screen.py`. Re-derive them from
+   the new setup bundle. The vendor's 6.0.24 progress display handles
+   migration restores, but its step filter still excludes `restore-progress`
+   for non-cloud (migration) restores, so the step-availability change is
+   still required. Unknown bundles are refused, never patched.
 1. **Setup status**: the location and format of the `isSetup` flag that
    `setup-status.py` reads inside UniFi OS.
 1. **Ingress rewrites**: the pinned `sub_filter` literals in

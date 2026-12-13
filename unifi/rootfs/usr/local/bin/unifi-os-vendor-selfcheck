@@ -4,8 +4,8 @@
 set -euo pipefail
 unset SUPERVISOR_TOKEN HASSIO_TOKEN
 
-# The setup-status probe holds the single supported-version constant.
-supported=$(sed -n 's/^SUPPORTED_VERSION = "\([^"]*\)"$/\1/p' /usr/share/unifi-os/setup-status.py)
+# The setup-progress patch holds the single supported-version constant.
+supported=$(sed -n 's/^SUPPORTED_VERSION = "\([^"]*\)"$/\1/p' /usr/share/unifi-os/setup-progress-screen.py)
 image=$(cat /opt/unifi-os/version)
 installed=$(sed -n 's/^APP_VERSION=//p' /var/lib/uosserver/server.conf 2>/dev/null \
     | head -n 1 | tr -cd '0-9A-Za-z.+~-' | cut -c1-32 || true)
