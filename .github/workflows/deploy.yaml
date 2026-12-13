@@ -23,7 +23,7 @@ jobs:
       contents: read
       packages: read
       security-events: write
-    uses: hassio-addons/workflows/.github/workflows/app-ci.yaml@adec4b96071354cc44924a6ef9975ff60cf9ddd9 # v5.0.0
+    uses: $/.github/workflows/app-ci.yaml
 
   candidate:
     name: UniFi OS candidate checks
