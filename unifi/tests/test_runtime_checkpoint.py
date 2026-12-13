@@ -50,13 +50,14 @@ class ArchiveValidationTest(unittest.TestCase):
         )
 
     def test_write_or_link_through_symlink_is_rejected(self):
+        link = member("home/link", tarfile.SYMTYPE, "/etc")
         for second in (
             member("home/link/probe"),
             member("home/link/probe", tarfile.DIRTYPE),
             member("home/hard", tarfile.LNKTYPE, "home/link/passwd"),
         ):
             with self.subTest(name=second.name), self.assertRaises(ValueError):
-                self.validate(member("home/link", tarfile.SYMTYPE, "/etc"), second)
+                self.validate(link, second)
 
     def test_root_set_id_and_root_fifo_are_rejected(self):
         for info in (
