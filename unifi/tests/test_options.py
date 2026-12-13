@@ -166,7 +166,7 @@ if grep -q 'restart dbus.service' /run/calls; then exit 1; fi
 if grep -q daemon-reload /run/calls; then exit 1; fi
 grep -qx selfcheck /run/calls
 grep -qx cleanup /run/calls
-if grep -q '/usr/bin/python3 - 6.0.24' /run/calls; then exit 1; fi
+grep -q '/usr/bin/python3 - 6.0.24' /run/calls
 rm /run/calls
 printf '{"network_changed": false, "bus_changed": true}' > /run/changed
 /usr/local/bin/unifi-os-network-options 2>/dev/null

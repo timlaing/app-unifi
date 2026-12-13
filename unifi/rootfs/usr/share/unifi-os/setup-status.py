@@ -8,7 +8,8 @@ import sys
 import tempfile
 import time
 
-# Must equal the version pinned in the Dockerfile (enforced by unit tests).
+# Must equal the version pinned in the Dockerfile and setup-progress-screen.py
+# (enforced by unit tests).
 SUPPORTED_VERSION = "6.0.24"
 VERSION = Path("/opt/unifi-os/version")
 STATUS = Path("/run/unifi-os-setup-status/status.json")
