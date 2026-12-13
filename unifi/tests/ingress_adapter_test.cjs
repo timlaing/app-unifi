@@ -1,6 +1,7 @@
 // Browser-boundary regression tests without controller data or login credentials.
 const assert = require("node:assert/strict");
 const fs = require("node:fs");
+const path = require("node:path");
 const vm = require("node:vm");
 const prefix = "/api/hassio_ingress/fixture_token";
 const origin = "https://ha.example.test";
@@ -108,6 +109,9 @@ const constructed = (name) =>
     constructor(...args) {
       calls.push([name, ...args]);
     }
+    close() {
+      calls.push([`${name}:close`]);
+    }
   };
 class ServiceWorkerContainer {
   register(...args) {
@@ -169,7 +173,12 @@ const context = vm.createContext({
     },
   },
 });
-const script = fs.readFileSync(process.argv[2], "utf8");
+const appRoot = path.resolve(__dirname, "..");
+const sourcePath = path.resolve(appRoot, process.argv[2]);
+if (sourcePath !== appRoot && !sourcePath.startsWith(appRoot + path.sep)) {
+  throw new Error("Adapter source must stay inside the app");
+}
+const script = fs.readFileSync(sourcePath, "utf8");
 vm.runInContext(script, context);
 const virtual = window.__unifiIngress.location;
 assert.equal(Object.isFrozen(window.__unifiIngress), true);
@@ -201,23 +210,23 @@ baseOverride = `${origin}${prefix}/proxy/network/`;
 const relativeScript = new types.HTMLScriptElement();
 relativeScript.src = "app.js";
 assert.equal(relativeScript.src, `${origin}${prefix}/proxy/network/app.js`);
-window.fetch("api/self");
+void window.fetch("api/self");
 assert.equal(calls.at(-1)[1], `${origin}${prefix}/proxy/network/api/self`);
 baseOverride = null;
 window.history.pushState({}, "", "");
 assert.equal(calls.at(-1)[3], "");
 assert.equal(current.href, `${origin}${prefix}/network#devices`);
-window.fetch("/api/users/self", { credentials: "include" });
+void window.fetch("/api/users/self", { credentials: "include" });
 assert.equal(calls.at(-1)[1], `${origin}${prefix}/api/users/self`);
 assert.equal(calls.at(-1)[2].credentials, "include");
-window.fetch(`${origin}${prefix}/api/info`);
+void window.fetch(`${origin}${prefix}/api/info`);
 assert.equal(calls.at(-1)[1], `${origin}${prefix}/api/info`);
 // Vendor dynamic apps must join logical API constants BEFORE ingress scoping.
 const networkBase = "/proxy/network";
 const networkApi = "/api/self";
-window.fetch(networkBase + networkApi);
+void window.fetch(networkBase + networkApi);
 assert.equal(calls.at(-1)[1], `${origin}${prefix}/proxy/network/api/self`);
-window.fetch(
+void window.fetch(
   new Request(`${origin}/api/auth/login`, {
     method: "POST",
     body: "fixture",
@@ -229,7 +238,7 @@ assert.equal(calls.at(-1)[1].method, "POST");
 assert.equal(calls.at(-1)[1].headers.get("X-Csrf-Token"), "fixture");
 new XMLHttpRequest().open("GET", "/proxy/network/api/self", true);
 assert.equal(calls.at(-1)[2], `${origin}${prefix}/proxy/network/api/self`);
-new window.WebSocket("/api/ws/system", "fixture");
+assert.ok(new window.WebSocket("/api/ws/system", "fixture"));
 assert.equal(calls.at(-1)[1], `wss://ha.example.test${prefix}/api/ws/system`);
 assert.equal(calls.at(-1)[2], "fixture");
 assert.equal(window.WebSocket.OPEN, WebSocket.OPEN);
@@ -322,7 +331,7 @@ const shiftingName = {
 element.setAttribute(shiftingName, "/x.png 1x");
 assert.equal(conversions, 1);
 assert.equal(element.srcset, `${origin}${prefix}/x.png 1x`);
-window.fetch("https://example.com/api/info");
+void window.fetch("https://example.com/api/info");
 assert.equal(calls.at(-1)[1], "https://example.com/api/info");
 virtual.replace("https://example.com/login");
 assert.equal(current.href, "https://example.com/login");
@@ -370,7 +379,7 @@ for (const value of [
 ]) {
   anchor.href = value;
   assert.equal(anchor.href, value);
-  window.fetch(value);
+  void window.fetch(value);
   assert.equal(calls.at(-1)[1], value);
 }
 element.setAttribute("formaction", "/api/form");
@@ -381,22 +390,22 @@ assert.equal(object.data, `${origin}${prefix}/plugin.svg`);
 // A generic element's "data" attribute is not a URL.
 element.setAttribute("data", "/not-a-url");
 assert.equal(element.data, "/not-a-url");
-new window.Worker("/worker.js", { type: "module" });
+assert.ok(new window.Worker("/worker.js", { type: "module" }));
 assert.deepEqual(calls.at(-1), [
   "worker",
   `${origin}${prefix}/worker.js`,
   { type: "module" },
 ]);
 const blobWorker = `blob:${origin}/2f1c5b7e-0000-4000-8000-000000000000`;
-new window.Worker(blobWorker);
+assert.ok(new window.Worker(blobWorker));
 assert.deepEqual(calls.at(-1), ["worker", blobWorker]);
-new window.SharedWorker("/shared.js", "name");
+assert.ok(new window.SharedWorker("/shared.js", "name"));
 assert.deepEqual(calls.at(-1), [
   "sharedWorker",
   `${origin}${prefix}/shared.js`,
   "name",
 ]);
-new window.EventSource("/api/events", { withCredentials: true });
+assert.ok(new window.EventSource("/api/events", { withCredentials: true }));
 assert.deepEqual(calls.at(-1), [
   "eventSource",
   `${origin}${prefix}/api/events`,
@@ -411,8 +420,13 @@ assert.deepEqual(calls.at(-1), [
 ]);
 window.open();
 assert.deepEqual(calls.at(-1), ["open", undefined]);
-window.open("https://account.ui.com/", "_blank");
-assert.deepEqual(calls.at(-1), ["open", "https://account.ui.com/", "_blank"]);
+window.open("https://account.ui.com/", "_blank", "noopener");
+assert.deepEqual(calls.at(-1), [
+  "open",
+  "https://account.ui.com/",
+  "_blank",
+  "noopener",
+]);
 window.open("#top");
 assert.deepEqual(calls.at(-1), ["open", "#top"]);
 assert.equal(window.navigator.sendBeacon("/api/beacon", "payload"), true);
@@ -422,11 +436,11 @@ assert.deepEqual(calls.at(-1), [
   "payload",
 ]);
 // Unparsable fetch/XHR/WebSocket input reaches the native API unchanged.
-window.fetch("https://[");
+void window.fetch("https://[");
 assert.equal(calls.at(-1)[1], "https://[");
 new XMLHttpRequest().open("GET", "https://[");
 assert.equal(calls.at(-1)[2], "https://[");
-new window.WebSocket("https://[");
+assert.ok(new window.WebSocket("https://["));
 assert.equal(calls.at(-1)[1], "https://[");
 // A second load must not wrap any browser API again.
 const fetch = window.fetch;
