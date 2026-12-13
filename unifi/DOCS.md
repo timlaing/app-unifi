@@ -6,15 +6,14 @@ Home Assistant.
 
 It replaces the standalone UniFi Network Application that earlier versions of
 this app ran. The app keeps the same identity (`unifi`), so updating it takes
-your existing installation along: on its first start, the app prepares your
-existing data and installs UniFi OS Server, and Ubiquiti's setup wizard then
-imports your Network configuration.
+your existing installation along: on its first start the app prepares your
+existing data, and Ubiquiti's setup wizard then imports your Network
+configuration. The app currently runs UniFi OS Server 6.0.24.
 
 > [!WARNING]
 > Updating from an earlier version of this app (the UniFi Network
 > Application) **cannot be undone** except by restoring a Home Assistant
-> backup of the app made **before** the update. The previous app cannot read
-> the upgraded database.
+> backup of the app made **before** the update.
 >
 > - Make a Home Assistant backup of this app before updating.
 > - If you sign in to UniFi with a local account (not a Ubiquiti account),
@@ -24,22 +23,6 @@ imports your Network configuration.
 >   app. Check the [requirements](#requirements) first.
 > - Home Assistant will not install this update automatically, even with
 >   automatic updates turned on. You need to start it yourself.
-
-## What changes in this version
-
-- The app now runs UniFi OS Server 6.0.24, installed with Ubiquiti's official
-  installer. The installer is unmodified and is checked against a fixed
-  SHA-256 fingerprint when the app is built. UniFi OS runs inside the app with
-  its own service manager (systemd) and rootless Podman.
-- On the first start with existing data, the app upgrades the retained UniFi
-  Network database from MongoDB 3.6 to 4.4. Before it touches the database it
-  stores a verified copy of the original files inside the app's data.
-- Your Network configuration is imported by Ubiquiti's own setup wizard, not
-  by the app.
-- The web interface now opens inside Home Assistant (ingress), and the
-  UniFi OS console has a new port, 11443. The old ports keep working.
-- Problems that stop the app from starting are reported as Home Assistant
-  notifications.
 
 ## Migrating from the deprecated upstream add-on
 
@@ -54,17 +37,15 @@ this app's first start.
 > and the migration helper cannot run. After stopping the old add-on, start
 > this app and follow the migration in its log.
 
-1. The old add-on is stopped and its watchdog is temporarily disabled.
-2. A temporary partial backup of the old add-on is made and downloaded.
-3. Its Network data, settings and host port mappings are copied into this app.
-4. The temporary backup is deleted and this app starts normally.
-5. After Ubiquiti's setup wizard reports the import complete and the **UniFi Network migration setup needed** notification disappears, the old add-on is uninstalled once. A later
-   reinstallation of the old add-on is left alone.
+When you then start this app for the first time, it takes over the old app's
+Network data, settings and host port mappings, and you complete the move in
+Ubiquiti's setup wizard (see [First-run setup and import](#first-run-setup-and-import)).
+Once the wizard reports the import complete, the old add-on is uninstalled
+automatically.
 
-Any other old-app version is refused in the **app log** and nothing is changed;
-install the final 5.3.2 release first. Both add-ons use the same host ports by
-default, so only one can run at a time. If you remap the ports, both can run,
-but after the one-time migration this app ignores the old add-on.
+Any other old-app version is refused and nothing is changed; install the final
+5.3.2 release first. Both apps use the same host ports by default, so only one
+of them should be running at a time.
 
 This migration uses the Supervisor API with the `manager` role, which lowers
 the app's security rating by one.
@@ -86,6 +67,22 @@ the app's security rating by one.
 
 If a check of the container environment fails (for example AppArmor is not
 enforcing), the app does not start and shows a notification with the reason.
+
+## Installation
+
+1. Click the Home Assistant My button below to open the app on your Home
+   Assistant instance.
+
+   [![Open this app in your Home Assistant instance.][app-badge]][app]
+
+1. Click the "Install" button to install the app.
+1. If the legacy UniFi Network Application app is installed, stop it before
+   starting this app (see [Before you update](#before-you-update)): both apps
+   publish the same host ports by default, so this app cannot start while the
+   legacy app is running.
+1. Start the app and watch its **Log** tab. The first start installs UniFi OS
+   Server and takes several minutes.
+1. Set up UniFi OS as described below.
 
 ## Before you update
 
@@ -118,38 +115,17 @@ enforcing), the app does not start and shows a notification with the reason.
 ## Updating
 
 Open the app in **Settings** → **Apps** and select **Update**. Then watch the
-**Log** tab of the app. On the first start the app:
-
-1. Checks the container environment (cgroup v2, AppArmor, `/dev/net/tun`).
-1. Attaches your existing UniFi Network data where UniFi OS expects it.
-1. Saves a verified copy of your original data and upgrades the database
-   step by step from MongoDB 3.6 to 4.4, validating every collection after
-   each step.
-1. Runs Ubiquiti's UniFi OS Server installer.
+**Log** tab of the app. On the first start of a new UniFi OS Server version the
+app prepares your existing data and installs UniFi OS Server, then Ubiquiti's
+setup wizard imports your Network configuration (see
+[First-run setup and import](#first-run-setup-and-import)).
 
 This usually takes several minutes, and can take much longer on slow hardware
-or with a large database. The app allows up to 45 minutes before it treats the
-start as failed. Do not stop or restart the app while this runs. Later starts
-are much faster, because these steps only run once.
+or with a large database. Do not stop or restart the app while this runs.
+Later starts are much faster, because these steps only run once.
 
 If a step fails, the app stops itself and shows a notification explaining what
 happened. See [Troubleshooting](#troubleshooting).
-
-### New installation
-
-1. Click the Home Assistant My button below to open the app on your Home
-   Assistant instance.
-
-   [![Open this app in your Home Assistant instance.][app-badge]][app]
-
-1. Click the "Install" button to install the app.
-1. If the legacy UniFi Network Application app is installed, stop it before
-   starting this app (see [Before you update](#before-you-update)): both apps
-   publish the same host ports by default, so this app cannot start while the
-   legacy app is running.
-1. Start the app and watch its **Log** tab. The first start installs UniFi OS
-   Server and takes several minutes.
-1. Set up UniFi OS as described below.
 
 ## First-run setup and import
 
@@ -338,11 +314,10 @@ for the risk. The app writes a warning to its log while this is on.
 Home Assistant stops this app while it makes a backup of it, and starts it
 again afterwards. UniFi is unavailable during that time.
 
-When the app stops, it saves a verified checkpoint archive of the UniFi OS
-runtime in its data. The raw UniFi OS runtime directories are left out of
-Home Assistant backups, because a plain file copy cannot preserve their
-special ownership and file-system details. The checkpoint is included instead,
-and the app unpacks it automatically on the first start after a restore.
+When the app stops, it saves a verified checkpoint of the UniFi OS runtime in
+its data, and that checkpoint is included in the backup instead of the raw
+runtime directories. After a restore, the app unpacks the checkpoint
+automatically on its first start.
 
 - If a stop could not finish the checkpoint (for example the stop was
   interrupted, the disk was too full, or UniFi OS had not started
@@ -378,19 +353,14 @@ created in UniFi OS, and any Network changes, adopted devices or statistics
 recorded since then.
 
 Without a backup from before the update there is no supported way back. The
-app keeps a verified copy of your original database files
-(`mongo-originals/originals.tar` in its data), but restoring it by hand is not
-supported; ask for help before deleting anything.
+app keeps a copy of your original database files so a failed preparation can be
+retried, but restoring them by hand is not supported; ask for help before
+deleting anything.
 
 ## Remote access
 
 Remote access through [unifi.ui.com](https://unifi.ui.com) is handled by
 UniFi OS Server itself once the console is signed in to your Ubiquiti account.
-
-Earlier versions of this app patched a WebRTC library in the UniFi Network
-Application to work around a Cloudflare TURN error (420) that broke remote
-access. UniFi OS Server uses a different WebRTC stack and does not include that
-library, so the patch is no longer needed and the app does not change it.
 
 If remote access does not work:
 
@@ -459,11 +429,6 @@ Other common problems:
 - The console inside Home Assistant relies on details of the UniFi OS 6.0.24
   web interface. The app checks these at every start and warns if they do not
   match; the direct console always works.
-- To keep the migration progress step available during a legacy import, the
-  app makes one small change to the UniFi OS 6.0.24 setup wizard file. The
-  change is only applied when the file matches a known fingerprint (which is
-  identical for both architectures), and a copy of the original is kept. No
-  other UniFi OS files are changed.
 - The broadcast feature of EDU-type access points does not work, because Home
   Assistant cannot map the required port range.
 
@@ -474,34 +439,17 @@ Other common problems:
   Assistant. Do not disable the app's AppArmor profile; the app refuses to
   start without it.
 - The app has Home Assistant API access. It uses it only to create and remove
-  its own notifications.
-- The app's ingress endpoint only accepts connections from the Home Assistant
-  Supervisor.
-
-## Changelog & Releases
-
-This repository keeps a change log using [GitHub's releases][releases]
-functionality. The format of the log is based on
-[Keep a Changelog][keepchangelog].
-
-Releases are based on [Semantic Versioning][semver], and use the format
-of `MAJOR.MINOR.PATCH`. In a nutshell, the version will be incremented
-based on the following:
-
-- `MAJOR`: Incompatible or major changes.
-- `MINOR`: Backwards-compatible new features and enhancements.
-- `PATCH`: Backwards-compatible bugfixes and package updates.
+  its own notifications, and — for the one-time migration from the legacy
+  UniFi Network Application — to stop that app and copy its data over.
 
 ## Support
 
 Got questions or found a problem? [Open an issue here][issue] on GitHub.
+Changes are published as [GitHub releases][releases].
 
 ## Authors & contributors
 
 This app is maintained by [Tim Laing][maintainer]. It was forked from the original [hassio-addons/app-unifi][upstream] project, set up by [Franck Nijhof (Frenck)][frenck].
-
-For a full list of all authors and contributors,
-check [the contributor's page][contributors]. The original upstream project is [hassio-addons/app-unifi][upstream].
 
 ## License
 
@@ -509,12 +457,9 @@ MIT — see [LICENSE.md](https://github.com/timlaing/app-unifi/blob/main/LICENSE
 
 [app-badge]: https://my.home-assistant.io/badges/supervisor_addon.svg
 [app]: https://my.home-assistant.io/redirect/supervisor_app/?app=446ddcbb_unifi&repository_url=https%3A%2F%2Fgithub.com%2Ftimlaing%2Fapp-unifi
-[contributors]: https://github.com/timlaing/app-unifi/graphs/contributors
 [frenck]: https://github.com/frenck
 [maintainer]: https://github.com/timlaing
 [upstream]: https://github.com/hassio-addons/app-unifi
 [issue]: https://github.com/timlaing/app-unifi/issues
-[keepchangelog]: http://keepachangelog.com/en/1.0.0/
 [releases]: https://github.com/timlaing/app-unifi/releases
-[semver]: http://semver.org/spec/v2.0.0.htm
 [ubiquiti-migration]: https://help.ui.com/hc/en-us/articles/360008976393-Backups-and-Migration-in-UniFi

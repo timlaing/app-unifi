@@ -20,11 +20,19 @@ class CandidateManifestTest(unittest.TestCase):
         self.assertIn("6.0.0", self.config["breaking_versions"])
         self.assertFalse((APP.parent / "unifi-os-test/config.yaml").exists())
 
-    def test_store_long_description_mirrors_documentation(self):
-        # Supervisor fills the app Info page's long description from the
-        # add-on README.md; keep it identical to DOCS.md so it cannot drift
-        # or be left empty (the legacy app showed this information).
-        self.assertEqual((APP / "README.md").read_text(), (APP / "DOCS.md").read_text())
+    def test_store_info_page_is_a_short_summary_with_vital_warnings(self):
+        # Supervisor shows the add-on README.md on the app Info page. Keep it
+        # a short summary (not a copy of DOCS.md) that retains the vital
+        # warnings a user needs before installing or updating.
+        readme = (APP / "README.md").read_text()
+        docs = (APP / "DOCS.md").read_text()
+        self.assertNotEqual(readme, docs)
+        self.assertLess(len(readme), len(docs) // 4)
+        lowered = readme.lower()
+        self.assertIn("stop it before", lowered)
+        self.assertIn("legacy unifi network application", lowered)
+        self.assertIn("back up", lowered)
+        self.assertIn("images/screenshot.jpg", readme)
 
     def test_private_storage_and_cold_backups(self):
         data = next(m for m in self.config["map"] if m["type"] == "data")
