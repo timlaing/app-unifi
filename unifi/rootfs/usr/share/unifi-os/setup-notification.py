@@ -41,6 +41,10 @@ def request_json(url, *, token=None, payload=None, vendor=False):
     handlers = [urllib.request.ProxyHandler({}), NoRedirect()]
     if vendor:
         assert url.startswith(VENDOR + "/")
+        # The local vendor console serves a self-signed certificate on the
+        # fixed loopback address; there is no CA or hostname to verify against
+        # (the ingress proxy disables verification for the same hop). No
+        # credential is sent here and redirects are refused by NoRedirect.
         handlers.append(
             urllib.request.HTTPSHandler(context=ssl._create_unverified_context())
         )
