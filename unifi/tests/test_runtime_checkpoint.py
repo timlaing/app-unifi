@@ -277,6 +277,27 @@ grep -q 'new live state' /run/checkpoint-restored/state/server.conf
             ),
         )
 
+    def test_storage_cleanup_clears_sticky_bit_owned_by_another_user(self):
+        # UniFi OS 6.0.24 owns the nested postgres log directory as a mapped
+        # non-uosserver UID; clearing its sticky bit must still succeed (as
+        # root) and must never abort the shutdown checkpoint snapshot.
+        run_container(
+            r"""
+mkdir -p /run/stubs /var/lib/unifi-os-app/uos/home/.local/share/containers/storage/volumes/uosserver_var_log/_data/postgresql
+cat > /run/stubs/systemctl <<'STUB'
+#!/bin/bash
+printf 'running\n'
+STUB
+chmod 755 /run/stubs/systemctl
+path=/home/uosserver/.local/share/containers/storage/volumes/uosserver_var_log/_data/postgresql
+chown 65534:65534 "${path}"
+chmod 1775 "${path}"
+PATH=/run/stubs:$PATH /usr/local/bin/unifi-os-storage-cleanup
+test "$(stat -c %a "${path}")" = 775
+""",
+            timeout=30,
+        )
+
     def test_corrupt_or_incomplete_checkpoint_cannot_restore_stale_state(self):
         run_container(
             r"""
