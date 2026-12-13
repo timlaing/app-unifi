@@ -1,7 +1,13 @@
 // Exercise only synthetic cookie values; real cookies must never enter test output.
 const assert = require("node:assert/strict");
 const fs = require("node:fs");
-const source = fs.readFileSync(process.argv[2], "utf8");
+const path = require("node:path");
+const appRoot = path.resolve(__dirname, "..");
+const sourcePath = path.resolve(appRoot, process.argv[2]);
+if (sourcePath !== appRoot && !sourcePath.startsWith(appRoot + path.sep)) {
+  throw new Error("Cookie source must stay inside the app");
+}
+const source = fs.readFileSync(sourcePath, "utf8");
 (async () => {
   const { default: cookies } = await import(
     `data:text/javascript;base64,${Buffer.from(source).toString("base64")}`
