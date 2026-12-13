@@ -162,11 +162,11 @@ printf '#!/bin/bash\necho cleanup >> /run/calls\nexit 1\n' > /usr/local/bin/unif
 export PATH=/run/stubs:$PATH
 printf '{"network_changed": false, "bus_changed": false}' > /run/changed
 /usr/local/bin/unifi-os-network-options 2>/dev/null
-! grep -q 'restart dbus.service' /run/calls
-! grep -q daemon-reload /run/calls
+if grep -q 'restart dbus.service' /run/calls; then exit 1; fi
+if grep -q daemon-reload /run/calls; then exit 1; fi
 grep -qx selfcheck /run/calls
 grep -qx cleanup /run/calls
-grep -q 'setup-progress\|/usr/bin/python3 - 5.1.42' /run/calls
+if grep -q '/usr/bin/python3 - 6.0.24' /run/calls; then exit 1; fi
 rm /run/calls
 printf '{"network_changed": false, "bus_changed": true}' > /run/changed
 /usr/local/bin/unifi-os-network-options 2>/dev/null

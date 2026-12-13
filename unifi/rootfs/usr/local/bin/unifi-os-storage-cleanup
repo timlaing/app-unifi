@@ -19,9 +19,17 @@ fi
 # Supervisor's deletion helper lacks the capability to unlink another mapped
 # UID's files in this vendor-created sticky log directory. Clear only the
 # sticky bit after the nested service stops; keep all logs, owners and data.
+# UniFi OS 6.0.24 owns this directory as its nested postgres user, so the
+# attempt as uosserver can fail with EPERM. Retry as root; either way this
+# best-effort clear must not abort the shutdown checkpoint that calls this
+# script before taking its snapshot.
 path=/home/uosserver/.local/share/containers/storage/volumes/uosserver_var_log/_data/postgresql
 if [[ -d "${path}" && ! -L "${path}" ]]; then
-    setpriv --reuid=uosserver --regid=uosserver --init-groups --inh-caps=-all chmod -t "${path}"
+    if ! setpriv --reuid=uosserver --regid=uosserver --init-groups --inh-caps=-all chmod -t "${path}"; then
+        if ! chmod -t "${path}"; then
+            echo "WARNING: could not clear the sticky bit on ${path}; deleting this app's data may need manual help" >&2
+        fi
+    fi
 fi
 
 # The separate shutdown-checkpoint unit runs after both vendor services stop.

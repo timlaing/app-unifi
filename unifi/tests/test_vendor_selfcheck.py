@@ -82,13 +82,13 @@ printf '{"bundles": true, "found": [true, false, true]}\n'
 STUB
 chmod 755 /run/stubs/setpriv
 PATH=/run/stubs:$PATH /usr/local/bin/unifi-os-vendor-selfcheck 2>/run/err
-grep -q 'not the supported 5.1.42' /run/err
+grep -q 'not the supported 6.0.24' /run/err
 grep -q 'missing: cookie-path' /run/err
 grep -q 'direct HTTPS console' /run/unifi-os-alerts/ingress_rewrite_mismatch
 grep -q '5.1.99' /run/unifi-os-alerts/vendor_version_unsupported
 # An unreachable runtime is reported, not fatal.
 printf '#!/bin/bash\nexit 125\n' > /run/stubs/setpriv
-printf 'APP_VERSION=5.1.42\n' > /var/lib/uosserver/server.conf
+printf 'APP_VERSION=6.0.24\n' > /var/lib/uosserver/server.conf
 rm /run/unifi-os-alerts/*
 PATH=/run/stubs:$PATH /usr/local/bin/unifi-os-vendor-selfcheck 2>/run/err
 grep -q 'check skipped' /run/err

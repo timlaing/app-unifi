@@ -23,14 +23,6 @@ for ((attempt=0; attempt<120; attempt++)); do
             podman exec --user=0 uosserver systemctl restart dbus.service
             podman exec --user=0 uosserver systemctl try-restart unifi.service
         fi
-        # The approved setup fix retains the vendor's auth gate and keeps the
-        # migration progress step available. Exact hashes gate every write;
-        # refusal must not stop backend services or trigger a migration.
-        version=$(cat /opt/unifi-os/version)
-        if ! podman exec -i --user=0 uosserver /usr/bin/python3 - "${version}" \
-            < /usr/share/unifi-os/setup-progress-screen.py; then
-            echo "WARNING: setup-progress screen patch declined; vendor UI remains unchanged" >&2
-        fi
         # Non-fatal checks and maintenance; never block the vendor service.
         /usr/local/bin/unifi-os-vendor-selfcheck \
             || echo "WARNING: vendor compatibility self-check did not complete" >&2

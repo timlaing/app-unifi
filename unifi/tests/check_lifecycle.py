@@ -207,7 +207,6 @@ rm /run/unifi-os-console-port/secure-port.json /run/projection-reader.out
         healthy()
         assert state() == before, "Recreation changed identity/vendor bytes/profile"
         docker("stop", "--time=300", container, timeout=320)
-        docker("rm", container)
         docker(
             "run",
             "--rm",
@@ -223,14 +222,17 @@ rm /run/unifi-os-console-port/secure-port.json /run/projection-reader.out
             "-euc",
             """
 cd /input/uos
+ls -l runtime-checkpoint.tar.gz runtime-checkpoint.tar.gz.sha256 \\
+    runtime-checkpoint.incomplete runtime-restore.incomplete || true
 test ! -e runtime-checkpoint.incomplete
 test ! -e runtime-restore.incomplete
-sha256sum --status --check runtime-checkpoint.tar.gz.sha256
-tar --numeric-owner --xattrs --acls --exclude='./uos/home' --exclude='./uos/state' \
+sha256sum --check runtime-checkpoint.tar.gz.sha256
+tar --numeric-owner --xattrs --acls --exclude='./uos/home' --exclude='./uos/state' \\
     -cpf /backup/app.tar -C /input .
 """,
             timeout=300,
         )
+        docker("rm", container)
         docker(
             "run",
             "--rm",

@@ -127,7 +127,7 @@ releases. It only publishes images when both of these pass:
 
 ## Qualifying a new UniFi OS Server version
 
-Several parts of the app are pinned to UniFi OS Server 5.1.42. When moving to a
+Several parts of the app are pinned to UniFi OS Server 6.0.24. When moving to a
 new version, check and update each of them:
 
 1. **Installer**: the download URLs and SHA-256 checksums for both
@@ -135,13 +135,8 @@ new version, check and update each of them:
    `unifi/Dockerfile`. Ubiquiti publishes no signature; take the checksums from
    the official downloads.
 1. **Supported version**: `SUPPORTED_VERSION` in
-   `rootfs/usr/share/unifi-os/setup-progress-screen.py` and
-   `rootfs/usr/share/unifi-os/setup-status.py`. The tests require both to match
+   `rootfs/usr/share/unifi-os/setup-status.py`. The tests require it to match
    the Dockerfile.
-1. **Setup progress screen**: the `ORIGINAL` and `PATCHED` SHA-256 values and
-   the replacement targets in `setup-progress-screen.py`. Re-derive them from
-   the new setup bundle, or drop the change if the vendor fixed the progress
-   step. Unknown bundles are refused, never patched.
 1. **Setup status**: the location and format of the `isSetup` flag that
    `setup-status.py` reads inside UniFi OS.
 1. **Ingress rewrites**: the pinned `sub_filter` literals in

@@ -54,18 +54,18 @@ RUN \
     && mkdir -p /opt/unifi-os \
     && case "$(dpkg --print-architecture)" in \
         arm64) \
-            url="https://fw-download.ubnt.com/data/unifi-os-server/f730-linux-arm64-5.1.42-d2bca8bd-d6fc-4d20-99e5-b78235843c2f.42-arm64"; \
-            checksum="8e29bd50cde8f781ace4b85599256ef62c02723bdc751044d4db90a087fb5207" ;; \
+            url="https://fw-download.ubnt.com/data/unifi-os-server/35c8-linux-arm64-6.0.24-9879694c-4a03-5aaf-97fd-5882a7b19704.24-arm64"; \
+            checksum="4326751100c0183d9e6703d6f16db752673a7ce5af2e0472b970e153a5f5b829" ;; \
         amd64) \
-            url="https://fw-download.ubnt.com/data/unifi-os-server/5172-linux-x64-5.1.42-12e9e3cf-8f8b-4e54-928c-76b80a10c8a4.42-x64"; \
-            checksum="f6111e9396a42c74016f5dde9b01fbef486a6fe69efe137935e6e38b7c22f94d" ;; \
+            url="https://fw-download.ubnt.com/data/unifi-os-server/e092-linux-x64-6.0.24-505c8a4f-4ea0-58f5-8d6b-51c934151388.24-x64"; \
+            checksum="521b5ba4c627ad8a67e847a7bc935927db98892c2f93188a8f88f803df1cbcd4" ;; \
         *) echo "Unsupported architecture" >&2; exit 1 ;; \
     esac \
     && curl -fLsS --proto '=https' --proto-redir '=https' --retry 2 \
         "${url}" -o /opt/unifi-os/installer \
     && echo "${checksum}  /opt/unifi-os/installer" | sha256sum --check \
     && chmod 0755 /opt/unifi-os/installer \
-    && echo "5.1.42" > /opt/unifi-os/version \
+    && echo "6.0.24" > /opt/unifi-os/version \
     && systemctl mask systemd-modules-load.service systemd-udevd.service \
         systemd-udevd-control.socket systemd-udevd-kernel.socket \
         systemd-tmpfiles-setup-dev.service systemd-tmpfiles-setup-dev-early.service tmp.mount \
