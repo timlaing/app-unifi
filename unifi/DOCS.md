@@ -94,6 +94,14 @@ enforcing), the app does not start and shows a notification with the reason.
    (or turn on the option to back up before updating in the update dialog).
    This backup, made with the previous version still installed, is the only
    way back. Copy it off the Home Assistant host if you can.
+1. **Stop the legacy UniFi Network Application first, if you still use it.**
+   The deprecated UniFi Network Application app and this app publish the same
+   host ports by default (for example `3478/udp` and `8443/tcp`). While the
+   legacy app is running, Home Assistant refuses to start this app at all
+   ("port … is already in use"), so the automatic migration cannot stop it
+   for you. Stop the legacy app before the first start of this app; stopping
+   it does not delete its data. The first start then takes over that data,
+   and the legacy app is uninstalled automatically once setup completes.
 1. **Local-account users: export a `.unf` backup.** If you do not sign in to
    UniFi with a Ubiquiti account, open the current UniFi Network Application
    and download a backup from **Settings** → **Control Plane** → **Backups**
@@ -135,6 +143,10 @@ happened. See [Troubleshooting](#troubleshooting).
    [![Open this app in your Home Assistant instance.][app-badge]][app]
 
 1. Click the "Install" button to install the app.
+1. If the legacy UniFi Network Application app is installed, stop it before
+   starting this app (see [Before you update](#before-you-update)): both apps
+   publish the same host ports by default, so this app cannot start while the
+   legacy app is running.
 1. Start the app and watch its **Log** tab. The first start installs UniFi OS
    Server and takes several minutes.
 1. Set up UniFi OS as described below.
@@ -418,7 +430,9 @@ Other common problems:
 
 - **The app does not start right after updating and Home Assistant reports a
   port that is already in use:** see the port conflicts note under
-  [Ports](#ports).
+  [Ports](#ports). If the legacy UniFi Network Application is still running,
+  stop it first: this app cannot start — and therefore cannot stop it
+  automatically — while the legacy app holds the shared host ports.
 - **Login problems in the console inside Home Assistant:** sign in through the
   [direct console](#direct-console) instead. If that works, the problem is in
   the in-frame view, not your account: do not repeat the import or reset
