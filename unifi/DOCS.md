@@ -425,6 +425,35 @@ permitted`), then the app refuses to start with "An unfinished UniFi OS
   your Home Assistant host's address.
 - **Out of memory or very slow:** check the [requirements](#requirements).
 
+### Adopting devices on a different network or VLAN
+
+UniFi's automatic console and device discovery uses UDP broadcasts on the
+local network (`10001/udp` and `10003/udp`). Home Assistant runs this app on
+its own internal Docker bridge (typically `172.30.x.x`), so broadcasts do not
+cross between your LAN or VLANs and the app, and devices on `192.168.x.x`
+cannot reach the bridge address shown in a discovery list. Always use your
+Home Assistant host's LAN address — never the app's `172.30.x.x` address —
+when pointing devices at the controller.
+
+Only one UniFi controller can own the host ports used for device inform
+(`8080/tcp`) and discovery. If another UniFi Network application or the
+deprecated upstream add-on is still running on the Home Assistant host (it may
+appear in discovery as a "Hosted Network Application"), stop it first; see
+[Migrating from the deprecated upstream add-on](#migrating-from-the-deprecated-upstream-add-on).
+
+For devices on a different subnet or VLAN (Layer 3 adoption):
+
+1. Make sure `8080/tcp` is mapped and reachable from the device's network on
+   the Home Assistant host's LAN address; allow that traffic through any
+   firewall or VLAN rules between them.
+1. SSH into the device and point it at the controller with:
+   `set-inform http://<Home-Assistant-host-LAN-IP>:8080/inform`
+1. Open the UniFi console and adopt the pending device. If needed, repeat the
+   `set-inform` command once after adoption to complete it.
+1. In the Network application, set the **Inform Host** to
+   `http://<Home-Assistant-host-LAN-IP>:8080` so devices already on the
+   controller keep using a reachable address.
+
 ## Known limitations
 
 - The update to UniFi OS Server can only be undone by restoring a backup made
