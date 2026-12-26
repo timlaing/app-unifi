@@ -17,19 +17,17 @@ if [[ "${state}" == stopping ]]; then
 fi
 
 # Supervisor's deletion helper lacks the capability to unlink another mapped
-# UID's files in this vendor-created sticky log directory. Clear only the
-# sticky bit after the nested service stops; keep all logs, owners and data.
-# UniFi OS 6.0.24 owns this directory as its nested postgres user, so the
-# attempt as uosserver can fail with EPERM. Retry as root; either way this
-# best-effort clear must not abort the shutdown checkpoint that calls this
-# script before taking its snapshot.
-path=/home/uosserver/.local/share/containers/storage/volumes/uosserver_var_log/_data/postgresql
-if [[ -d "${path}" && ! -L "${path}" ]]; then
-    if ! setpriv --reuid=uosserver --regid=uosserver --init-groups --inh-caps=-all chmod -t "${path}"; then
-        if ! chmod -t "${path}"; then
-            echo "WARNING: could not clear the sticky bit on ${path}; deleting this app's data may need manual help" >&2
-        fi
-    fi
+# UID's files in vendor-created sticky directories (for example the nested
+# PostgreSQL log volume or /run/lock/subsys in a Podman overlay diff). Clear
+# only the sticky bit after the nested service stops; keep all logs, owners
+# and data. The nested runtime owns these directories as mapped UIDs, so this
+# runs as root; the helper traverses directory descriptors with O_NOFOLLOW so
+# UID 1001 cannot redirect it through a symlink. This best-effort clear must
+# not abort the shutdown checkpoint that calls this script before its snapshot.
+storage=/home/uosserver/.local/share/containers/storage
+if [[ -d "${storage}" && ! -L "${storage}" ]]; then
+    python3 /usr/share/unifi-os/clear-storage-sticky.py "${storage}" \
+        || echo "WARNING: could not clear sticky bits in ${storage}; deleting this app's data may need manual help" >&2
 fi
 
 # The separate shutdown-checkpoint unit runs after both vendor services stop.
