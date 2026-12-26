@@ -436,23 +436,25 @@ Home Assistant host's LAN address — never the app's `172.30.x.x` address —
 when pointing devices at the controller.
 
 Only one UniFi controller can own the host ports used for device inform
-(`8080/tcp`) and discovery. If another UniFi Network application or the
-deprecated upstream add-on is still running on the Home Assistant host (it may
-appear in discovery as a "Hosted Network Application"), stop it first; see
+(`8080/tcp` by default) and discovery. If another UniFi Network application or
+the deprecated upstream add-on is still running on the Home Assistant host (it
+may appear in discovery as a "Hosted Network Application"), stop it first; see
 [Migrating from the deprecated upstream add-on](#migrating-from-the-deprecated-upstream-add-on).
 
 For devices on a different subnet or VLAN (Layer 3 adoption):
 
-1. Make sure `8080/tcp` is mapped and reachable from the device's network on
-   the Home Assistant host's LAN address; allow that traffic through any
-   firewall or VLAN rules between them.
+1. Check the host port mapped to `8080/tcp` in the app's **Configuration** tab
+   under **Network** (the default is `8080`; custom mappings are preserved).
+   Make sure that host port is reachable from the device's network on the Home
+   Assistant host's LAN address, and allow it through any firewall or VLAN
+   rules between them.
 1. SSH into the device and point it at the controller with:
-   `set-inform http://<Home-Assistant-host-LAN-IP>:8080/inform`
+   `set-inform http://<Home-Assistant-host-LAN-IP>:<inform-host-port>/inform`
 1. Open the UniFi console and adopt the pending device. If needed, repeat the
    `set-inform` command once after adoption to complete it.
-1. In the Network application, set the **Inform Host** to
-   `http://<Home-Assistant-host-LAN-IP>:8080` so devices already on the
-   controller keep using a reachable address.
+1. In the Network application, enable **Override Inform Host** and enter the
+   Home Assistant host's LAN IP (the console IP), not a URL, so devices
+   already on the controller keep using a reachable address.
 
 ## Known limitations
 
