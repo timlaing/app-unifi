@@ -21,14 +21,12 @@ fi
 # PostgreSQL log volume or /run/lock/subsys in a Podman overlay diff). Clear
 # only the sticky bit after the nested service stops; keep all logs, owners
 # and data. The nested runtime owns these directories as mapped UIDs, so this
-# runs as root; the helper traverses directory descriptors with O_NOFOLLOW so
-# UID 1001 cannot redirect it through a symlink. This best-effort clear must
+# runs as root; the helper anchors on root-owned /var/lib/unifi-os-app/uos and
+# opens every path component with O_NOFOLLOW relative to its parent descriptor
+# so UID 1001 cannot redirect it through a symlink. This best-effort clear must
 # not abort the shutdown checkpoint that calls this script before its snapshot.
-storage=/home/uosserver/.local/share/containers/storage
-if [[ -d "${storage}" && ! -L "${storage}" ]]; then
-    python3 /usr/share/unifi-os/clear-storage-sticky.py "${storage}" \
-        || echo "WARNING: could not clear sticky bits in ${storage}; deleting this app's data may need manual help" >&2
-fi
+python3 /usr/share/unifi-os/clear-storage-sticky.py \
+    || echo "WARNING: could not clear sticky bits in nested Podman storage; deleting this app's data may need manual help" >&2
 
 # The separate shutdown-checkpoint unit runs after both vendor services stop.
 # Do not stop the updater synchronously here: vendor shutdown ordering requires

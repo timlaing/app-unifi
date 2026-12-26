@@ -6,8 +6,10 @@ mapped UID (for example /run/lock/subsys in an overlay diff, or the nested
 PostgreSQL log volume) then makes unlinking another UID's entries fail with
 EPERM. Clearing only the sticky bit leaves every owner, mode and file intact.
 
-Walk with directory descriptors and O_NOFOLLOW so UID 1001 cannot redirect the
-root-owned cleanup through a symlink swap.
+The trusted, root-owned /var/lib/unifi-os-app/uos directory anchors the walk:
+each component of the storage path and every child directory is opened with
+O_NOFOLLOW relative to its parent descriptor, so UID 1001 cannot redirect this
+root process through a symlink.
 """
 
 import errno
@@ -16,83 +18,105 @@ from pathlib import Path
 import stat
 import sys
 
-DEFAULT_ROOT = Path("/home/uosserver/.local/share/containers/storage")
+BASE = Path("/var/lib/unifi-os-app/uos")
+COMPONENTS = ("home", ".local", "share", "containers", "storage")
 MAX_DEPTH = 32
 MAX_DIRECTORIES = 200_000
+IGNORED_OPEN_ERRORS = (
+    errno.ENOTDIR,
+    errno.ELOOP,
+    errno.EACCES,
+    errno.EPERM,
+    errno.ENOENT,
+)
+OPEN_FLAGS = os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW | os.O_CLOEXEC
 
 
-def clear_sticky(root):
-    info = os.lstat(root)
-    if not stat.S_ISDIR(info.st_mode):
-        raise RuntimeError("storage root is not a directory")
+def open_anchored(base, components):
+    """Open the storage root component by component, refusing symlinks."""
+    fd = os.open(base, OPEN_FLAGS)
+    try:
+        for name in components:
+            child = os.open(name, OPEN_FLAGS, dir_fd=fd)
+            os.close(fd)
+            fd = child
+        return fd
+    except BaseException:
+        os.close(fd)
+        raise
 
-    cleared = 0
-    failures = []
-    visited = 0
 
-    def walk(fd, depth):
-        nonlocal cleared, visited
-        visited += 1
-        if visited > MAX_DIRECTORIES:
-            failures.append("directory limit reached")
-            return
-        mode = stat.S_IMODE(os.fstat(fd).st_mode)
-        if mode & stat.S_ISVTX:
+def clear_sticky_dir(fd):
+    """Clear the sticky bit on one directory fd; return (cleared, error)."""
+    mode = stat.S_IMODE(os.fstat(fd).st_mode)
+    if not mode & stat.S_ISVTX:
+        return False, None
+    try:
+        os.fchmod(fd, mode & ~stat.S_ISVTX)
+    except OSError as error:
+        return False, f"chmod {os.strerror(error.errno)}"
+    return True, None
+
+
+def try_open_child(fd, name, failures):
+    try:
+        return os.open(name, OPEN_FLAGS, dir_fd=fd)
+    except OSError as error:
+        if error.errno not in IGNORED_OPEN_ERRORS:
+            failures.add(f"open {os.strerror(error.errno)}")
+        return None
+
+
+def walk(fd, depth, state):
+    state["visited"] += 1
+    if state["visited"] > MAX_DIRECTORIES:
+        state["failures"].add("directory limit reached")
+        return
+    cleared, error = clear_sticky_dir(fd)
+    if cleared:
+        state["cleared"] += 1
+    if error:
+        state["failures"].add(error)
+    if depth >= MAX_DEPTH:
+        return
+    with os.scandir(fd) as entries:
+        for name in (entry.name for entry in entries):
+            child = try_open_child(fd, name, state["failures"])
+            if child is None:
+                continue
             try:
-                os.fchmod(fd, mode & ~stat.S_ISVTX)
-                cleared += 1
-            except OSError as error:
-                failures.append(f"chmod {os.strerror(error.errno)}")
-        if depth >= MAX_DEPTH:
-            return
-        with os.scandir(fd) as entries:
-            for entry in entries:
-                try:
-                    child = os.open(
-                        entry.name,
-                        os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW | os.O_CLOEXEC,
-                        dir_fd=fd,
-                    )
-                except OSError as error:
-                    if error.errno in (
-                        errno.ENOTDIR,
-                        errno.ELOOP,
-                        errno.EACCES,
-                        errno.EPERM,
-                        errno.ENOENT,
-                    ):
-                        continue
-                    failures.append(f"open {os.strerror(error.errno)}")
-                    continue
-                try:
-                    walk(child, depth + 1)
-                finally:
-                    os.close(child)
+                walk(child, depth + 1, state)
+            finally:
+                os.close(child)
 
-    root_fd = os.open(root, os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW | os.O_CLOEXEC)
+
+def clear_sticky(base=BASE, components=COMPONENTS):
+    state = {"cleared": 0, "visited": 0, "failures": set()}
     try:
-        walk(root_fd, 0)
+        fd = open_anchored(base, components)
+    except OSError as error:
+        if error.errno == errno.ENOENT:
+            return 0, []
+        raise
+    try:
+        walk(fd, 0, state)
     finally:
-        os.close(root_fd)
-    return cleared, failures
+        os.close(fd)
+    return state["cleared"], sorted(state["failures"])
 
 
-def main(argv):
-    if len(argv) > 2:
-        print("Usage: clear-storage-sticky.py [root]", file=sys.stderr)
-        return 2
-    root = argv[1] if len(argv) == 2 else str(DEFAULT_ROOT)
+def main():
     try:
-        cleared, failures = clear_sticky(root)
-    except (OSError, RuntimeError) as error:
-        print(f"Sticky-bit cleanup could not open {root}: {error}", file=sys.stderr)
+        cleared, failures = clear_sticky()
+    except OSError as error:
+        print(f"Sticky-bit cleanup could not open storage: {error}", file=sys.stderr)
         return 1
     if cleared:
         print(f"Cleared the sticky bit on {cleared} nested storage directories.")
-    for failure in sorted(set(failures)):
+    for failure in failures:
         print(f"WARNING: sticky-bit cleanup incomplete: {failure}", file=sys.stderr)
     return 0
 
 
 if __name__ == "__main__":
-    raise SystemExit(main(sys.argv))
+    raise SystemExit(main())

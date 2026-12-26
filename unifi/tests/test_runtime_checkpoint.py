@@ -90,10 +90,9 @@ class ArchiveValidationTest(unittest.TestCase):
                     module.validate(path)
 
 
-@unittest.skipUnless(
-    os.environ.get("UNIFI_MONGO_TEST_IMAGE"), "requires built Linux image"
-)
 class StickyCleanupTest(unittest.TestCase):
+    COMPONENTS = ("home", ".local", "share", "containers", "storage")
+
     def setUp(self):
         spec = importlib.util.spec_from_file_location(
             "clear_storage_sticky",
@@ -104,21 +103,43 @@ class StickyCleanupTest(unittest.TestCase):
 
     def test_clears_sticky_dirs_without_following_symlinks(self):
         with tempfile.TemporaryDirectory() as base:
-            root = Path(base) / "root"
-            sticky = root / "overlay" / "abc" / "diff" / "run" / "lock" / "subsys"
+            storage = Path(base) / "uos" / Path(*self.COMPONENTS)
+            sticky = storage / "overlay" / "abc" / "diff" / "run" / "lock" / "subsys"
             sticky.mkdir(parents=True)
             sticky.chmod(0o1777)
             outside = Path(base) / "outside"
             outside.mkdir()
             outside.chmod(0o1777)
-            (root / "overlay" / "abc" / "escape").symlink_to(outside)
-            (root / "cycle").symlink_to(root)
-            cleared, failures = self.module.clear_sticky(root)
+            (storage / "overlay" / "abc" / "escape").symlink_to(outside)
+            (storage / "cycle").symlink_to(storage)
+            cleared, failures = self.module.clear_sticky(
+                Path(base) / "uos", self.COMPONENTS
+            )
             self.assertEqual((cleared, failures), (1, []))
             self.assertEqual(sticky.stat().st_mode & 0o7777, 0o777)
             self.assertEqual(outside.stat().st_mode & 0o7777, 0o1777)
 
+    def test_refuses_intermediate_symlink_and_missing_storage(self):
+        with tempfile.TemporaryDirectory() as base:
+            uos = Path(base) / "uos"
+            outside = Path(base) / "outside"
+            outside.mkdir()
+            outside.chmod(0o1777)
+            home = uos / "home"
+            home.mkdir(parents=True)
+            (home / ".local").symlink_to(outside)
+            with self.assertRaises(OSError):
+                self.module.clear_sticky(uos, self.COMPONENTS)
+            self.assertEqual(outside.stat().st_mode & 0o7777, 0o1777)
+        with tempfile.TemporaryDirectory() as base:
+            self.assertEqual(
+                self.module.clear_sticky(Path(base) / "uos", self.COMPONENTS), (0, [])
+            )
 
+
+@unittest.skipUnless(
+    os.environ.get("UNIFI_MONGO_TEST_IMAGE"), "requires built Linux image"
+)
 class RuntimeCheckpointTest(unittest.TestCase):
     def test_failed_full_gzip_check_cannot_publish_a_checkpoint(self):
         run_container(
