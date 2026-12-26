@@ -90,6 +90,53 @@ class ArchiveValidationTest(unittest.TestCase):
                     module.validate(path)
 
 
+class StickyCleanupTest(unittest.TestCase):
+    COMPONENTS = ("home", ".local", "share", "containers", "storage")
+
+    def setUp(self):
+        spec = importlib.util.spec_from_file_location(
+            "clear_storage_sticky",
+            APP / "rootfs/usr/share/unifi-os/clear-storage-sticky.py",
+        )
+        self.module = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(self.module)
+
+    def test_clears_sticky_dirs_without_following_symlinks(self):
+        with tempfile.TemporaryDirectory() as base:
+            storage = Path(base) / "uos" / Path(*self.COMPONENTS)
+            sticky = storage / "overlay" / "abc" / "diff" / "run" / "lock" / "subsys"
+            sticky.mkdir(parents=True)
+            sticky.chmod(0o1777)
+            outside = Path(base) / "outside"
+            outside.mkdir()
+            outside.chmod(0o1777)
+            (storage / "overlay" / "abc" / "escape").symlink_to(outside)
+            (storage / "cycle").symlink_to(storage)
+            cleared, failures = self.module.clear_sticky(
+                Path(base) / "uos", self.COMPONENTS
+            )
+            self.assertEqual((cleared, failures), (1, []))
+            self.assertEqual(sticky.stat().st_mode & 0o7777, 0o777)
+            self.assertEqual(outside.stat().st_mode & 0o7777, 0o1777)
+
+    def test_refuses_intermediate_symlink_and_missing_storage(self):
+        with tempfile.TemporaryDirectory() as base:
+            uos = Path(base) / "uos"
+            outside = Path(base) / "outside"
+            outside.mkdir()
+            outside.chmod(0o1777)
+            home = uos / "home"
+            home.mkdir(parents=True)
+            (home / ".local").symlink_to(outside)
+            with self.assertRaises(OSError):
+                self.module.clear_sticky(uos, self.COMPONENTS)
+            self.assertEqual(outside.stat().st_mode & 0o7777, 0o1777)
+        with tempfile.TemporaryDirectory() as base:
+            self.assertEqual(
+                self.module.clear_sticky(Path(base) / "uos", self.COMPONENTS), (0, [])
+            )
+
+
 @unittest.skipUnless(
     os.environ.get("UNIFI_MONGO_TEST_IMAGE"), "requires built Linux image"
 )
@@ -294,6 +341,34 @@ chown 65534:65534 "${path}"
 chmod 1775 "${path}"
 PATH=/run/stubs:$PATH /usr/local/bin/unifi-os-storage-cleanup
 test "$(stat -c %a "${path}")" = 775
+""",
+            timeout=30,
+        )
+
+    def test_storage_cleanup_allows_supervisor_to_delete_overlay_data(self):
+        # UniFi OS 6.0.24 leaves /run/lock/subsys in an overlay upperdir with
+        # the sticky bit on its parent and mapped-UID ownership. Supervisor's
+        # deletion helper has no CAP_FOWNER and gets "Operation not permitted"
+        # until the sticky bit is cleared.
+        run_container(
+            r"""
+mkdir -p /run/stubs /var/lib/unifi-os-app/uos/home/.local/share/containers/storage/overlay/abc/diff/run/lock/subsys
+cat > /run/stubs/systemctl <<'STUB'
+#!/bin/bash
+printf 'running\n'
+STUB
+chmod 755 /run/stubs/systemctl
+storage=/var/lib/unifi-os-app/uos/home/.local/share/containers/storage
+lock=${storage}/overlay/abc/diff/run/lock
+printf 'lock\n' > "${lock}/subsys/owner-file"
+chown -R 123456:123456 "${lock}/subsys"
+chmod -R 777 "${storage}"
+chmod 1777 "${lock}"
+PATH=/run/stubs:$PATH /usr/local/bin/unifi-os-storage-cleanup
+test "$(stat -c %a "${lock}")" = 777
+setpriv --reuid=65534 --regid=65534 --clear-groups --inh-caps=-all \
+    rm -rf "${storage}/overlay/abc"
+test ! -e "${lock}/subsys"
 """,
             timeout=30,
         )

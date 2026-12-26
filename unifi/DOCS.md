@@ -407,6 +407,19 @@ Other common problems:
   [direct console](#direct-console) instead. If that works, the problem is in
   the in-frame view, not your account: do not repeat the import or reset
   passwords because of it.
+- **Installation fails with `Can't remove app data` (`Operation not
+permitted`), then the app refuses to start with "An unfinished UniFi OS
+  installation was found":** Home Assistant Supervisor could not delete
+  leftover nested UniFi OS container storage from an earlier installation.
+  If you have a backup of this app made before the failed install, or any
+  UniFi OS configuration you want to keep, restore that backup; do not delete
+  app data. On a fresh install with nothing to preserve, stop the app and
+  reboot the Home Assistant host, then move
+  `/data/apps/data/446ddcbb_unifi` aside (for example to
+  `/data/apps/data/446ddcbb_unifi.partial`) from a host shell before
+  reinstalling. Moving it aside keeps the partial state available if you need
+  help; remove the saved copy only once the new installation is healthy and
+  backed up.
 - **Devices stay disconnected or "adopting":** check that port `8080/tcp` is
   mapped and that the Inform Host setting in the Network application points to
   your Home Assistant host's address.
