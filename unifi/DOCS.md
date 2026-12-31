@@ -8,7 +8,7 @@ It replaces the standalone UniFi Network Application that earlier versions of
 this app ran. The app keeps the same identity (`unifi`), so updating it takes
 your existing installation along: on its first start the app prepares your
 existing data, and Ubiquiti's setup wizard then imports your Network
-configuration. The app currently runs UniFi OS Server 6.0.24.
+configuration. The app currently runs UniFi OS Server 6.0.27.
 
 > [!WARNING]
 > Updating from an earlier version of this app (the UniFi Network
@@ -473,7 +473,7 @@ For devices on a different subnet or VLAN (Layer 3 adoption):
   Stable releases auto-update as usual.
 - Ubiquiti's import transfers your configuration. Do not expect historical
   statistics to be carried over.
-- The console inside Home Assistant relies on details of the UniFi OS 6.0.24
+- The console inside Home Assistant relies on details of the UniFi OS 6.0.27
   web interface. The app checks these at every start and warns if they do not
   match; the direct console always works.
 - The broadcast feature of EDU-type access points does not work, because Home

@@ -57,7 +57,7 @@ class SetupStatusTest(unittest.TestCase):
             mock.Mock(returncode=0, stdout=b"false\nsecret", stderr=b""),
         ):
             with (
-                mock.patch.object(self.module.Path, "read_text", return_value="6.0.24"),
+                mock.patch.object(self.module.Path, "read_text", return_value="6.0.27"),
                 mock.patch.object(
                     self.module.subprocess, "run", return_value=result
                 ) as run,

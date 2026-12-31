@@ -77,13 +77,13 @@ test -f /run/credential-free-child
 root=/var/lib/unifi-os-app/uos
 mkdir -p "$root/bootstrap" "$root/state" "$root/home"
 /usr/local/bin/unifi-os-installation-guard
-printf 'APP_VERSION=6.0.24\n' > "$root/state/server.conf"
+printf 'APP_VERSION=6.0.27\n' > "$root/state/server.conf"
 if /usr/local/bin/unifi-os-installation-guard; then exit 1; fi
-printf '6.0.24\n' > "$root/bootstrap/installed-version"
+printf '6.0.27\n' > "$root/bootstrap/installed-version"
 /usr/local/bin/unifi-os-installation-guard
-printf 'APP_VERSION=6.0.25\n' > "$root/state/server.conf"
+printf 'APP_VERSION=6.0.28\n' > "$root/state/server.conf"
 if /usr/local/bin/unifi-os-installation-guard; then exit 1; fi
-printf '6.0.25\n' > "$root/bootstrap/installed-version"
+printf '6.0.28\n' > "$root/bootstrap/installed-version"
 if /usr/local/bin/unifi-os-installation-guard; then exit 1; fi
 """,
             timeout=30,

@@ -127,7 +127,7 @@ releases. It only publishes images when both of these pass:
 
 ## Qualifying a new UniFi OS Server version
 
-Several parts of the app are pinned to UniFi OS Server 6.0.24. When moving to a
+Several parts of the app are pinned to UniFi OS Server 6.0.27. When moving to a
 new version, check and update each of them:
 
 1. **Installer**: the download URLs and SHA-256 checksums for both
@@ -140,7 +140,7 @@ new version, check and update each of them:
    the Dockerfile.
 1. **Setup progress screen**: the `ORIGINAL` and `PATCHED` SHA-256 values and
    the replacement targets in `setup-progress-screen.py`. Re-derive them from
-   the new setup bundle. The vendor's 6.0.24 progress display handles
+   the new setup bundle. The vendor's 6.0.27 progress display handles
    migration restores, but its step filter still excludes `restore-progress`
    for non-cloud (migration) restores, so the step-availability change is
    still required. Unknown bundles are refused, never patched.
